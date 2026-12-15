@@ -29,7 +29,7 @@ Every project (each game, and this plugin) carries a release version. The user a
 - **One place:** `const VERSION = 'x.y.z';` at the top of the game's script in `index.html`. Show it on the title screen (small text, for example "Version 1.0.0") and expose it on the test hook (`window.CB.VERSION`).
 - **Android:** `app/build.gradle` reads `versionName` from that constant (a regex over `../index.html`), so it can't drift.
 - **History:** `CHANGELOG.md` in the repo root. Add each change under "Unreleased" as it's made; when a version is cut, rename that heading to `## x.y.z (date)` (plus `· Android versionCode N` for a store build). Keep each entry's opening lines under 500 characters so they paste into Play's "What's new".
-- **Git:** tag the release commit `vX.Y.Z` and push the tag (`git push origin vX.Y.Z`).
+- **Git:** tag the release commit `vX.Y.Z` and push the tag (`git push origin vX.Y.Z`). In claude.ai cloud sessions the git proxy refuses tag pushes and the GitHub API refuses ref writes, so there give the user the commit and ask them to create the tag on GitHub (Releases → Draft a new release → new tag `vX.Y.Z` on that commit), pasting the CHANGELOG entry as the notes.
 - **Artifact:** start the publish `label` with the version when one is cut, for example `v1.1.0 chapters 13–14`.
 - **The game's skill** records the current release (version, versionCode, tag) in its own Versioning section.
 
