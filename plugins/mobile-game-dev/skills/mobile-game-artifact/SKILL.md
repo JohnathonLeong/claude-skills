@@ -13,6 +13,7 @@ A generic workflow for a single-file HTML game that the user tests in the claude
 - Keep replies short: what changed, how it was checked, and the link.
 - Ask before big redesigns or new content batches. Plan first if the user says "do not proceed yet".
 - Make only original games. No recreations of existing titles.
+- **Keep a "To discuss further" list** of undecided questions and put-off ideas (see the section of that name below).
 
 ## Layout rules
 
@@ -74,8 +75,24 @@ Chromium and Playwright are pre-installed: `require('playwright')`, `chromium.la
      "enabledPlugins": { "mobile-game-dev@jl-skills": true }
    }
    ```
-4. **Add a game-specific skill** at `.claude/skills/<game-name>/SKILL.md`. It should hold the artifact slug and link, the repo, the game's own rules, its content plan, a code map and its check tools. It should name this skill (`mobile-game-dev:mobile-game-artifact`) as its base. See `JohnathonLeong/Electronics-Sim-Tutor` for an example.
+4. **Add a game-specific skill** at `.claude/skills/<game-name>/SKILL.md`. It should hold the artifact slug and link, the repo, the game's own rules, its content plan, a code map and its check tools. It should name this skill (`mobile-game-dev:mobile-game-artifact`) as its base, and end with an empty **To discuss further** table (#, Topic, Context, Raised). See `JohnathonLeong/Electronics-Sim-Tutor` for an example.
 5. **First push:** add the files and a short README, then `git checkout -b main && git commit && git push -u origin main`.
+
+## To discuss further
+
+**Every game's skill keeps its own "To discuss further" section,** as a table with the columns #, Topic, Context and Raised (date). The list carries open questions from one session to the next, because chat history doesn't carry over.
+- **Add an item** whenever the user leaves a question unanswered, or an idea is offered and put off.
+- **Mention items** to the user when they're relevant to the current task. At the start of a session, mention the list if the user asks what's next.
+- **Remove an item** once it's decided or done, and record the outcome where it belongs in the skill.
+- **Commit** list changes with the session's other work, so they're never lost when the session ends.
+- **Where items go:** items about one game go in that game's skill. Items about the framework or all games go in the list below, in this skill, committed to `JohnathonLeong/claude-skills`.
+
+### Framework items
+
+| # | Topic | Context | Raised |
+|---|---|---|---|
+| 1 | Template repo for new games | A GitHub template repo with `.claude/settings.json`, a README and a game-skill outline would let a new game start ready-made. The setup script already installs this plugin in every session, so a template is optional. Not decided. | 2026-12-15 |
+| 2 | Starter game shell | The phone shell (title screen, home screen with progress bars, phone-frame preview, ad strip, tray, drag and drop, Submit flow) could be pulled out of Electronics Tutor into a reusable starter `index.html` in this plugin. Not decided. | 2026-12-15 |
 
 ## Improving this skill
 
