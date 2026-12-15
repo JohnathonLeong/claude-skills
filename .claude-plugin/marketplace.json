@@ -1,0 +1,16 @@
+{
+  "name": "jl-skills",
+  "owner": {
+    "name": "JohnathonLeong"
+  },
+  "metadata": {
+    "description": "Reusable Claude Code skills for building and shipping games."
+  },
+  "plugins": [
+    {
+      "name": "mobile-game-dev",
+      "source": "./plugins/mobile-game-dev",
+      "description": "Build, test and publish phone-first HTML games as claude.ai artifacts, with a GitHub repo kept in step."
+    }
+  ]
+}
