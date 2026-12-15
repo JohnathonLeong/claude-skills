@@ -14,6 +14,32 @@ A generic workflow for a single-file HTML game that the user tests in the claude
 - Ask before big redesigns or new content batches. Plan first if the user says "do not proceed yet".
 - Make only original games. No recreations of existing titles.
 - **Keep a "To discuss further" list** of undecided questions and put-off ideas (see the section of that name below).
+- **Version every project** (see Versioning below). Tell the user the version and what changed whenever it moves.
+
+## Versioning
+
+Every project (each game, and this plugin) carries a release version. The user asked for this for all current and future projects.
+
+**Version name: MAJOR.MINOR.PATCH**, starting at **1.0.0** for the first release to players (a store upload, or the first share outside the user).
+- **MINOR** (1.0.0 → 1.1.0): new content or features, such as new levels or chapters, a new mechanic, or a change to ads.
+- **PATCH** (1.1.0 → 1.1.1): fixes only, such as a level bug, a typo or a layout problem.
+- **MAJOR** (1.x → 2.0.0): a milestone or redesign, such as the planned content being complete or a new look. Agree it with the user.
+
+**Where it lives**
+- **One place:** `const VERSION = 'x.y.z';` at the top of the game's script in `index.html`. Show it on the title screen (small text, for example "Version 1.0.0") and expose it on the test hook (`window.CB.VERSION`).
+- **Android:** `app/build.gradle` reads `versionName` from that constant (a regex over `../index.html`), so it can't drift.
+- **History:** `CHANGELOG.md` in the repo root. Add each change under "Unreleased" as it's made; when a version is cut, rename that heading to `## x.y.z (date)` (plus `· Android versionCode N` for a store build). Keep each entry's opening lines under 500 characters so they paste into Play's "What's new".
+- **Git:** tag the release commit `vX.Y.Z` and push the tag (`git push origin vX.Y.Z`).
+- **Artifact:** start the publish `label` with the version when one is cut, for example `v1.1.0 chapters 13–14`.
+- **The game's skill** records the current release (version, versionCode, tag) in its own Versioning section.
+
+**When it moves**
+- **Cut a version** whenever a build goes to players: every store upload, and whenever the user asks for a release. Several changes between releases share one bump, choosing the largest kind among them.
+- **Artifact-only work in progress** doesn't need a new version; it collects under "Unreleased".
+- **Android versionCode** (an integer, separate from the name): +1 for every bundle meant for upload, because Play refuses a code it has seen, even from an upload that was never released. A bundle that was never uploaded doesn't use up a code: rebuild with the same code instead.
+- Before the first upload, the first release is 1.0.0 / versionCode 1, whatever earlier test builds were labelled.
+
+**This plugin:** bump `version` in `plugin.json` by the same rules whenever a skill changes.
 
 ## Layout rules
 
@@ -39,6 +65,9 @@ A generic workflow for a single-file HTML game that the user tests in the claude
 - Keep the game as one `index.html` with no build step and no external scripts, because the artifact CSP blocks them. Google Fonts via fonts.gstatic.com is fine.
 - Make multi-line or exact edits with the Edit tool, or with a Python script saved by Write and then run with `python3 file.py`. Assert that each `old` string occurs exactly once. Avoid long heredocs inside Bash: the safety checker can misread them and refuse the command.
 - Expose a test hook such as `window.CB = {LEVELS, evaluate, ...}` so scripts can drive the game logic directly.
+- **Keep level titles unique** across the whole game. Scripts find levels by title, and an edit aimed at one level can silently land on another with the same name.
+- **Secrets:** never print, `cat` or grep a password or any other secret into the conversation. Hand secret files to the user with SendUserFile instead.
+- **Deleting files:** use full absolute paths in `rm`, never `cd dir && rm *`; the safety checker refuses the second form.
 
 ## Verifying with Playwright
 
@@ -48,6 +77,10 @@ Chromium and Playwright are pre-installed: `require('playwright')`, `chromium.la
 2. **Phone run:** at 412 × 915, play the changed flow by clicking real elements. Check state through the DOM, then take a screenshot (deviceScaleFactor 1) and look at it.
 3. **Panel run:** at about 600 × 780, the side-panel size, check that the phone frame scales and that taps still land on the right element.
 4. **Content checks:** brute-force every level's solution space, and test every screen for overlapping text using `getBBox()` intersections on SVG text.
+   - Include **reversed (flipped) parts** in the brute force. Many shortcut answers only show up with a part turned round.
+   - Every unintended passing build is a bug to fix: change the parts on offer, add a goal, or fix the engine if the physics is wrong. Builds that are the same circuit with parts swapped are fine.
+   - **"Find the fault" levels** (sockets pre-filled with one part wrong): check that the starting build fails with a clear message and the fixed build passes.
+   - **Engine changes:** keep a copy of the last committed `index.html` and compare every level's results old against new. Expect zero differences outside the levels you meant to change.
 5. **Long scripts:** wrap them in `timeout 600`. A command still running after 2 minutes moves to the background; wait for its notification, and don't start a second copy.
 
 ## Publishing
@@ -59,6 +92,18 @@ Chromium and Playwright are pre-installed: `require('playwright')`, `chromium.la
    - Commit messages end with the session's attribution lines.
    - Push to `main` unless the user asks for branches. This is the user's own solo repo, created for this game.
 5. **Reply** with the change summary and the artifact link.
+
+## Android packaging (Google Play)
+
+Electronics Tutor's `android/` folder is the working example; copy it for a new game.
+
+- **Wrapper:** a WebView app with `minSdk` 26 and target/compile SDK at Play's current requirement (36 in 2026). Serve the game through androidx.webkit `WebViewAssetLoader` at `https://appassets.androidplatform.net/assets/index.html`. Never change that origin after release, or players lose their saved progress (`localStorage`).
+- **Assets script** (`tools/android-assets.js`): copies `index.html` into `app/src/main/assets/`, switches web fonts to bundled woff2 files (works offline), turns off the desktop phone frame, sets `--ad:0px` and hides the web ad placeholder (the app draws a real banner below the WebView), and adds any app-only UI such as a Privacy settings button.
+- **Ads:** AdMob anchored adaptive banner in a view below the WebView, never over the game. Google's UMP consent form runs first, and ads load only once it allows; where the rules require it, offer a Privacy settings button that reopens the form (JS bridge). Debug builds use Google's sample banner unit (`ca-app-pub-3940256099942544/9214589741`); only release builds use the user's real unit. Warn the user never to tap their own real ads. Ask whether the Play audience includes under-13s, and set the child-directed flag if so.
+- **Signing:** release bundles are built unsigned; the user signs them before uploading to Play. Keep signing files, and anything about them, out of the repo, the skills and commit messages.
+- **Building in a cloud session:** the Android SDK downloads from `dl.google.com`, which the default network blocks. Propose a personal environment named after the repo that allows it (create_environment). Gradle must match the Android Gradle Plugin version. Maven Central sometimes answers 429: retry. There's no emulator (no `/dev/kvm`), so check the build with `aapt2 dump badging` on the debug APK, and the asset page in a phone-sized Playwright browser with the network blocked. Say plainly that it hasn't run on a real phone.
+- **Deliver:** `release/<Name>-<version>.aab` for Play and `release/<Name>-<version>-test-ads.apk` for the user's phone, removing older builds that were never uploaded. The store icon (512 × 512) and feature graphic (1024 × 500) go in `android/store/`.
+- **Play Console reminders for the user:** contains ads (yes), advertising ID use, data safety for the ads SDK, a privacy policy that mentions AdMob, the content rating, the target audience, and for a new personal developer account a closed test with 12 testers for 14 days before production. Once live: link the app in AdMob and publish `app-ads.txt`.
 
 ## Creating a GitHub repo for the user
 
@@ -93,6 +138,7 @@ Chromium and Playwright are pre-installed: `require('playwright')`, `chromium.la
 |---|---|---|---|
 | 1 | Template repo for new games | A GitHub template repo with `.claude/settings.json`, a README and a game-skill outline would let a new game start ready-made. The setup script already installs this plugin in every session, so a template is optional. Not decided. | 2026-12-15 |
 | 2 | Starter game shell | The phone shell (title screen, home screen with progress bars, phone-frame preview, ad strip, tray, drag and drop, Submit flow) could be pulled out of Electronics Tutor into a reusable starter `index.html` in this plugin. Not decided. | 2026-12-15 |
+| 3 | Android wrapper template | The `android/` folder and `tools/android-assets.js` from Electronics Tutor could become a reusable template in this plugin (package name, AdMob IDs and app name as settings). Not decided. | 2026-12-15 |
 
 ## Improving this skill
 

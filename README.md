@@ -6,7 +6,7 @@ A Claude Code plugin marketplace (`jl-skills`) holding reusable skills for game 
 
 | Plugin | Skills | Purpose |
 |---|---|---|
-| `mobile-game-dev` | `mobile-game-artifact` | Build, test and publish phone-first HTML games as claude.ai artifacts: S25 Ultra layout, ad strip, phone-frame preview, Playwright checks, GitHub sync. |
+| `mobile-game-dev` | `mobile-game-artifact` | Build, test and publish phone-first HTML games as claude.ai artifacts: S25 Ultra layout, ad strip, phone-frame preview, Playwright checks, GitHub sync, versioning, Android (Google Play) packaging. |
 
 ## Use it in a game repo
 
