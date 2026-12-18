@@ -1,0 +1,8 @@
+{
+  "name": "insgps-dev",
+  "version": "1.0.0",
+  "description": "Generic INS/GNSS/odometer navigation design knowledge (architecture, ESKF, sensor checks, initialization, config conventions) plus the design-discussion workflow and portable C++11 / Qt Creator MSVC2017 build rules used to develop it.",
+  "author": {
+    "name": "JohnathonLeong"
+  }
+}

@@ -1,14 +1,15 @@
 # claude-skills
 
-A Claude Code plugin marketplace (`jl-skills`) holding reusable skills for game development.
+A Claude Code plugin marketplace (`jl-skills`) holding reusable skills for game development and INS/GNSS navigation development.
 
 ## Plugins
 
 | Plugin | Skills | Purpose |
 |---|---|---|
+| `insgps-dev` | `insgps-generic`, `design-discussion-workflow`, `cpp11-portable-no-stdlib`, `qtcreator-msvc2017-build` | Generic INS/GNSS/odometer navigation design (engine and state machine, initialization and yaw finding, GNSS checks, 18-state ESKF, config files, IMU datasheet parameters, researched pitfalls); how to run a design discussion with a question register; portable C++11 without the standard library; Qt Creator 4.11.2 / MSVC2017 32-bit builds. |
 | `mobile-game-dev` | `mobile-game-artifact` | Build, test and publish phone-first HTML games as claude.ai artifacts: S25 Ultra layout, ad strip, phone-frame preview, Playwright checks, GitHub sync, versioning, Android (Google Play) packaging. |
 
-## Use it in a game repo
+## Use it in a repo
 
 Add `.claude/settings.json` to the repo:
 
@@ -21,6 +22,8 @@ Add `.claude/settings.json` to the repo:
 }
 ```
 
+For a navigation repo, enable `"insgps-dev@jl-skills": true` instead (or as well).
+
 Any Claude Code session that opens the repo then installs the plugin and loads its skills.
 
 To add it by hand instead, run:
@@ -28,6 +31,7 @@ To add it by hand instead, run:
 ```
 /plugin marketplace add JohnathonLeong/claude-skills
 /plugin install mobile-game-dev@jl-skills
+/plugin install insgps-dev@jl-skills
 ```
 
 ## Layout
