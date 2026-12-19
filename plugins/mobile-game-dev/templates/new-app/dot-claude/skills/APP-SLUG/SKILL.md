@@ -54,28 +54,18 @@ Follows the generic skill's **Versioning** rules.
 3. Take screenshots of changed screens at 412 × 915 and look at them.
 4. Publish the artifact, then commit and push to GitHub.
 
-## Outstanding bugs
+## Tracking list
 
-Known bugs to clear in the next release. Fix each one, then remove it here and note the fix in `CHANGELOG.md` under "Unreleased".
+**Summary:** 0 open items: 0 outstanding bugs, 0 development ideas, 0 open questions. Update this line whenever an item is added or removed. The rules are in the generic skill's **Tracking list** section.
 
-| # | Bug | Details | Logged |
-|---|---|---|---|
+### Outstanding bugs (fix in the next release)
 
-## Development ideas
+None.
 
-Ideas the user has deferred. Don't build them until the user picks one up.
+### Development ideas (deferred until the user picks one up)
 
-| # | Idea | Details | Logged |
-|---|---|---|---|
+None.
 
-## To discuss further
+### Open questions
 
-Open questions and ideas that came up in a session but weren't decided. This section works as a list to keep up to date:
-- **Add an item** whenever a session raises a question the user doesn't answer.
-- **Mention open items** to the user when they're relevant to the current task.
-- **Remove an item** once it's decided or done. Record the outcome in the relevant section above: a rule, a bug, or a development idea.
-- **Commit** changes to this list along with the session's other work.
-- **Framework-wide items** (affecting all apps) go in the generic `mobile-game-dev:mobile-game-artifact` skill instead.
-
-| # | Topic | Context | Raised |
-|---|---|---|---|
+None.

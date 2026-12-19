@@ -13,7 +13,7 @@ A generic workflow for a single-file HTML app (a game or any other app) that the
 - Keep replies short: what changed, how it was checked, and the link.
 - Ask before big redesigns or new content batches. Plan first if the user says "do not proceed yet".
 - Make only original games. No recreations of existing titles.
-- **Keep a "To discuss further" list** of undecided questions and put-off ideas (see the section of that name below).
+- **Keep a tracking list** of outstanding bugs, deferred ideas and open questions (see **Tracking list** below).
 - **Version every project** (see Versioning below). Tell the user the version and what changed whenever it moves.
 
 ## Versioning
@@ -121,30 +121,36 @@ Every new app (game or not) starts from the template in this plugin, `templates/
    - `dot-claude/skills/APP-SLUG/SKILL.md` → `.claude/skills/<skill-slug>/SKILL.md`.
    - `gitignore` → `.gitignore`.
    - The template stores `dot-claude` and `gitignore` without their dots so that they don't act on this plugin's own repo: a `.claude/skills` folder there would load the half-filled outline as a skill.
-5. **Fill the placeholders:** replace every `{{...}}` with the agreed values, or with "not yet" where nothing is known. Check with `grep -rn '{{' .` that none are left. Keep the skill's sections and their order; leave its Outstanding bugs, Development ideas and To discuss further tables empty.
+5. **Fill the placeholders:** replace every `{{...}}` with the agreed values, or with "not yet" where nothing is known. Check with `grep -rn '{{' .` that none are left. Keep the skill's sections and their order; leave its tracking list empty.
 6. **Build the app** (`index.html`) and publish its artifact, then put the artifact link and slug in the skill.
 7. **First push:** `git checkout -b main && git add -A && git commit && git push -u origin main`.
 
-## To discuss further
+## Tracking list
 
-**Every app's skill keeps three lists** (the template has them), because chat history doesn't carry over between sessions:
-- **Outstanding bugs** (#, Bug, Details, Logged): known bugs that must be fixed in the next release. When fixed, remove the row and note the fix in `CHANGELOG.md` under "Unreleased".
-- **Development ideas** (#, Idea, Details, Logged): ideas the user has deferred. Don't build them until the user picks one up.
-- **To discuss further** (#, Topic, Context, Raised): open questions. When the user decides one, record the outcome where it belongs (a rule in the skill, a bug, or a development idea) and remove it from this list.
+**Every app's skill keeps one tracking list** (the template has it), because chat history doesn't carry over between sessions. This skill keeps one too, for framework items. A tracking list has this layout:
+1. **Summary** first: one line with the number of open items in each category. Update it whenever an item is added or removed.
+2. **Categories**, each with its items, or "None.":
+   - **Outstanding bugs:** known bugs that must be fixed in the next release. When fixed, remove the item and note the fix in `CHANGELOG.md` under "Unreleased".
+   - **Development ideas:** ideas the user has deferred. Don't build them until the user picks one up.
+   - **Open questions:** questions the user hasn't answered yet. When the user decides one, record the outcome where it belongs (a rule in the skill, a bug, or a development idea) and remove it.
+3. **Numbering:** one sequence across the whole list (#1, #2, …), kept when items move between categories. The user may refer to items by short names, such as "PS#3" for item 3 of the project skill's list, or "GS#2" for item 2 of this skill's list.
 
-The user may refer to the lists by short names, such as "PS#3" for item 3 of the project skill's list, or "GS#2" for item 2 of the generic skill's list below.
-
-For **To discuss further:**
-- **Add an item** whenever the user leaves a question unanswered. An idea the user puts off goes in Development ideas instead.
+Rules:
+- **Add an item** whenever a bug is found and left for later, the user puts off an idea, or a question goes unanswered.
 - **Mention items** to the user when they're relevant to the current task. At the start of a session, mention the list if the user asks what's next.
 - **Remove an item** once it's decided or done, and record the outcome where it belongs in the skill.
 - **Commit** list changes with the session's other work, so they're never lost when the session ends.
 - **Where items go:** items about one app go in that app's skill. Items about the framework or all apps go in the list below, in this skill, committed to `JohnathonLeong/claude-skills`.
 
-### Framework items
+### Framework tracking list
 
-| # | Topic | Context | Raised |
-|---|---|---|---|
+**Summary:** 0 open items: 0 outstanding bugs, 0 development ideas, 0 open questions.
+
+**Outstanding bugs:** None.
+
+**Development ideas:** None.
+
+**Open questions:** None.
 
 ## Improving this skill
 
