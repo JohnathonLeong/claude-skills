@@ -166,6 +166,13 @@ Chromium and Playwright are pre-installed: `require('playwright')`, `chromium.la
 
 **Signing:** release bundles are built unsigned; the user signs them before uploading. Keep signing files, and anything about them, out of the repo, the skills and commit messages.
 
+**Code shrinking (R8)**
+- Play Console checks how much of an app's code is obfuscated. From February 2027 an upload needs at least 25% (Google says it's enforced only above 10 MB of DEX code for apps, 50 MB for games, but the console shows the figure for every app). A release build without R8 shows 0%.
+- Turn it on in every release build, in `app/build.gradle` under `release`: `minifyEnabled = true`, `shrinkResources = true`, `proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'`.
+- The page calls the WebView bridge by method name, so `app/proguard-rules.pro` must keep those names: `-keepattributes JavascriptInterface` and `-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }`. AdMob and UMP ship their own rules.
+- Check each build: in `app/build/outputs/mapping/release/mapping.txt`, the bridge's methods map to their own names.
+- Give the user `mapping.txt` with each bundle, to upload in Play Console (App bundle explorer → the version → Downloads → ReTrace mapping file), so crash reports stay readable.
+
 **Android SDK in cloud sessions**
 - It downloads from `dl.google.com`, which the default network blocks: propose a personal environment named after the repo that allows it (create_environment). The app's skill names the environment.
 - Once a build works, save the SDK install as that environment's setup script (update_environment), tested first into a scratch SDK folder: download the command-line tools from `dl.google.com`, `sdkmanager` the platform and build-tools into `/opt/android-sdk`, and write `sdk.dir` into each `*/android/local.properties`.
