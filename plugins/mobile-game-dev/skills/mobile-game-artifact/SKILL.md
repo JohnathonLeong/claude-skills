@@ -121,9 +121,11 @@ Every new app (game or not) starts from the template in this plugin, `templates/
 2. **Create the repo:** call `offer_new_repository` with the repo name. The user creates it in the form that appears (private unless they choose public), then names it in their next message. Don't create it any other way.
 3. **Attach it:** call `add_repo` with access `push`, clone it into `/home/user/<repo>`, then call `register_repo_root`.
 4. **Copy the template** into the clone:
-   - `README.md`, `CHANGELOG.md` and `.claude/settings.json` (enables this plugin, so every later session on the repo loads these skills).
-   - `gitignore` → `.gitignore` (it's stored without the dot so it doesn't act on this plugin's repo).
-   - `.claude/skills/APP-SLUG/SKILL.md` → `.claude/skills/<skill-slug>/SKILL.md`.
+   - `README.md` and `CHANGELOG.md` as they are.
+   - `dot-claude/settings.json` → `.claude/settings.json` (enables this plugin, so every later session on the repo loads these skills).
+   - `dot-claude/skills/APP-SLUG/SKILL.md` → `.claude/skills/<skill-slug>/SKILL.md`.
+   - `gitignore` → `.gitignore`.
+   - The template stores `dot-claude` and `gitignore` without their dots so that they don't act on this plugin's own repo: a `.claude/skills` folder there would load the half-filled outline as a skill.
 5. **Fill the placeholders:** replace every `{{...}}` with the agreed values, or with "not yet" where nothing is known. Check with `grep -rn '{{' .` that none are left. Keep the skill's sections and their order; leave its Outstanding bugs, Development ideas and To discuss further tables empty.
 6. **Build the app** (`index.html`) and publish its artifact, then put the artifact link and slug in the skill.
 7. **First push:** `git checkout -b main && git add -A && git commit && git push -u origin main`.
