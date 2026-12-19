@@ -6,7 +6,8 @@
 
 - {{FEATURE_1}}
 - {{FEATURE_2}}
-- Layout uses the Samsung Galaxy S25 Ultra as its reference (412 × 915). The bottom strip is reserved for an ad banner (`#ad-slot`, 320 × 50).
+- Layout uses the Samsung Galaxy S25 Ultra as its reference (412 × 915).
+- Ad banner: {{yes, a bottom strip reserved for a 320 × 50 banner (`#ad-slot`) OR none}}
 
 ## Running it
 

@@ -1,11 +1,11 @@
 ---
 name: mobile-app-artifact
-description: Build, test and publish a phone-first single-page HTML app (games included) as a claude.ai artifact, with a phone-frame preview, a reserved ad-banner strip, Playwright checks, and a GitHub repo kept in step. Use when making or changing a mobile web app or game that is published as an artifact, especially for Android phones and tablets.
+description: Build, test and publish a phone-first single-page HTML app (games included) as a claude.ai artifact, with a phone-frame preview, an optional ad-banner strip, Playwright checks, and a GitHub repo kept in step. Use when making or changing a mobile web app or game that is published as an artifact, especially for Android phones and tablets.
 ---
 
 # Phone-first app as a claude.ai artifact
 
-Generic workflow for a single-file HTML app (game or not): tested in the claude.ai side panel, shipped later on Android phones and tablets. Each app's own skill (e.g. `electronics-tutor`) builds on this one.
+Generic workflow for a single-file HTML app (game or not): tested in the claude.ai side panel, shipped later on Android phones and tablets. Each app's own skill builds on this one.
 
 ## 1. Working with the user
 
@@ -13,6 +13,7 @@ Generic workflow for a single-file HTML app (game or not): tested in the claude.
 - **Artifact link:** in every reply that publishes. It stays the same between versions, so remind the user to reload the panel.
 - **Ask first:** before big redesigns or new content batches. If the user says "do not proceed yet", plan only.
 - **Original work only:** no recreations of existing games or titles.
+- **Ad banner:** when starting a new app, remind the user to decide whether it has an ad banner (section 3). They can change it at any time during development.
 - **Versions:** tell the user the version and what changed whenever it moves (section 2).
 - **Tracking list:** keep one per skill (section 9).
 
@@ -59,14 +60,18 @@ Every project (each app, and this plugin) has a release version. The user asked 
 
 - **Reference phone:** Samsung Galaxy S25 Ultra, **412 × 915 CSS px**, portrait.
 - **Shell:** flex column of header, content (takes the leftover space) and a dark control deck at the bottom. Tap targets at least 44 px. Use `100dvh` and `env(safe-area-inset-bottom)`.
-- **Ad strip:** fixed at the bottom, `--ad: 60px` plus the safe-area inset, holding `<div id="ad-slot">` sized for a 320 × 50 banner.
+- **Ad banner (yes or no):** decided by the user for each app and recorded in the app's skill. It can change at any time:
+  - **Adding it:** add the ad strip below, and AdMob in the Android app (section 7).
+  - **Removing it:** take out the strip, `#ad-slot`, the AdMob code and the consent form, and set Play's "Contains ads" to no.
+  - Either way it's a MINOR version bump once released (section 2), and the app's skill and README are updated to match.
+- **Ad strip** (apps with an ad banner only): fixed at the bottom, `--ad: 60px` plus the safe-area inset, holding `<div id="ad-slot">` sized for a 320 × 50 banner.
   - Nothing draws over it; sheets and pop-ups stop above it.
   - In an artifact it's a placeholder only: real Google ads can't load there (CSP). Real ads come from AdMob in the Android app, or AdSense when the page is self-hosted.
 - **Phone-frame preview** (side panel, desktop):
   - `@media (min-width:460px)` makes the app a `.phone` box of exactly 412 × 915, centred with `transform: translate(-50%,-50%) scale(var(--k))`.
   - JS sets `--k = min(1, (innerWidth-24)/412, (innerHeight-60)/915)` and updates it on resize.
   - Caption underneath, e.g. "Phone preview · Galaxy S25 Ultra · 412 × 915 at 80%".
-  - The ad strip sits inside the frame, absolutely positioned at its bottom, so the preview matches the phone.
+  - The ad strip, if any, sits inside the frame, absolutely positioned at its bottom, so the preview matches the phone.
 - **Tablets:** how the app uses the extra space (7" and 10") is decided per app. Test it (section 5).
 
 ## 4. Editing safely
@@ -99,8 +104,8 @@ Chromium and Playwright are pre-installed: `require('playwright')`, `chromium.la
 
 ## 7. Android app (Google Play)
 
-**Example to copy from:** Electronics Tutor, in the private repo `JohnathonLeong/ElectronicsSimTutor`: `android/` (the wrapper) and `tools/android-assets.js`, `tools/launcher-icon.py`, `tools/store-shots.js`.
-- In another app's session, attach it with `add_repo` (access `read`) and clone it next to the app's repo.
+**Files:** `android/` (the wrapper), and `tools/android-assets.js`, `tools/launcher-icon.py`, `tools/store-shots.js`.
+- If the user names an earlier app of theirs to copy from, attach its repo with `add_repo` (access `read`) and clone it next to the app's repo.
 - When copying, rename the package folder and `package` lines to the new app's package name, and adapt `tools/store-shots.js` to the new app's screens.
 - Take only the generic parts below. Text zoom, pinch zoom, orientation, link handling and tablet behaviour are decided per app.
 
@@ -110,7 +115,7 @@ Chromium and Playwright are pre-installed: `require('playwright')`, `chromium.la
 - If the page changes its viewport meta tag (e.g. for tablets), the WebView needs `setUseWideViewPort(true)`, or it ignores the tag.
 
 **Package name**
-- This user's Play Console apps use `com.devotg.<appname>` (lower case, no separators, e.g. `com.devotg.electronicstutor`).
+- This user's Play Console apps use `com.devotg.<appname>` (lower case, no separators).
 - Set it in `applicationId` and `namespace`, and put the Java sources in the matching folder (`app/src/main/java/com/devotg/<appname>/`, with the matching `package` line).
 - It must match the app in Play Console, and it's permanent after the first accepted upload: ask the user to confirm it before the first upload.
 - If Play rejects an upload with "needs to have the package name X", change all three to X and rebuild with the same version and versionCode.
@@ -119,10 +124,10 @@ Chromium and Playwright are pre-installed: `require('playwright')`, `chromium.la
 **Assets script** (`tools/android-assets.js`): copies `index.html` into `app/src/main/assets/`, and in that copy:
 - switches web fonts to bundled woff2 files (works offline);
 - turns off the desktop phone frame;
-- sets `--ad:0px` and hides the web ad placeholder (the app draws a real banner below the WebView);
-- adds any app-only UI, such as a Privacy settings button.
+- sets `--ad:0px` and hides the web ad placeholder (with ads, the app draws a real banner below the WebView);
+- adds any app-only UI, such as a Privacy settings button for ads.
 
-**Ads**
+**Ads** (apps with an ad banner only)
 - AdMob anchored adaptive banner in a view below the WebView, never over the page.
 - Google's UMP consent form runs first; ads load only once it allows. Where the rules require it, a Privacy settings button reopens the form (JS bridge).
 - Debug builds use Google's sample banner unit (`ca-app-pub-3940256099942544/9214589741`); only release builds use the user's real unit. Warn the user never to tap their own real ads.
@@ -148,19 +153,21 @@ Chromium and Playwright are pre-installed: `require('playwright')`, `chromium.la
 - Play accepts phone shots in the tablet slots, but advise against it: Google wants tablet shots to show the app on a tablet, and phone-shaped ones there can cost featuring on large screens.
 
 **Deliver**
-- `release/<Name>-<version>.aab` for Play, and `release/<Name>-<version>-test-ads.apk` for the user's phone. Remove older builds that were never uploaded.
+- `release/<Name>-<version>.aab` for Play, and a test APK for the user's phone (`release/<Name>-<version>-test-ads.apk` if it has ads, else `-test.apk`). Remove older builds that were never uploaded.
 - Store icon (512 × 512) and feature graphic (1024 × 500) go in `android/store/`.
 
 **Play Console reminders for the user**
-- Contains ads (yes), advertising ID use, data safety for the ads SDK, a privacy policy that mentions AdMob, content rating, target audience.
+- Contains ads (yes or no, matching the app), content rating, target audience, data safety, and a privacy policy.
+- With ads: advertising ID use, data safety for the ads SDK, and a privacy policy that mentions AdMob.
 - A new personal developer account needs a closed test with 12 testers for 14 days before production.
-- Once live: link the app in AdMob, and publish `app-ads.txt`.
+- Once live, with ads: link the app in AdMob, and publish `app-ads.txt`.
 
 ## 8. New app repo
 
 Every new app (game or not) starts from this plugin's template, `templates/new-app/`, so every repo has the same layout and every app skill the same sections. In a session the plugin's files are under `~/.claude/plugins/cache/jl-skills/mobile-app-dev/<version>/`; otherwise clone `JohnathonLeong/claude-skills`.
 
-1. **Agree the names** with the user: app name, repo name (spaces become dashes), skill slug (lower case with dashes, e.g. `electronics-tutor`) and package name (section 7).
+1. **Agree the names** with the user: app name, repo name (spaces become dashes), skill slug (lower case with dashes, e.g. `my-app`) and package name (section 7).
+   - **Ad banner:** remind the user to decide whether the app has one (section 3), and record the answer in the app's skill. It can change later.
 2. **Create the repo:** call `offer_new_repository` with the repo name. The user creates it in the form (private unless they choose public), then names it in their next message. Don't create it any other way.
 3. **Attach it:** `add_repo` with access `push`, clone it into `/home/user/<repo>`, then `register_repo_root`.
 4. **Copy the template** into the clone:

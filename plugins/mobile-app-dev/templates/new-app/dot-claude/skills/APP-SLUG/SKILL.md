@@ -15,6 +15,7 @@ The app is a single file, `index.html`, at the root of this repo. Also follow th
 | Artifact slug | `{{ARTIFACT_SLUG}}` (get the current `version` with `get_artifact` before publishing) |
 | GitHub | `{{GITHUB_OWNER}}/{{REPO_NAME}}` (private), branch `main` |
 | Android package name | `com.devotg.{{appname}}` (must match the app in Play Console; permanent after the first upload) |
+| Ad banner | {{AD_BANNER}} (yes or no; the user can change it during development, see the generic skill's Layout section) |
 | Cloud environment | {{ENVIRONMENT_OR_NONE}} |
 | Checks | {{CHECK_COMMANDS}} |
 | Saved data | {{LOCALSTORAGE_KEYS}} |
