@@ -1,8 +1,0 @@
-{
-  "name": "mobile-game-dev",
-  "version": "1.8.0",
-  "description": "Build, test and publish phone-first HTML games as claude.ai artifacts, with a GitHub repo kept in step.",
-  "author": {
-    "name": "JohnathonLeong"
-  }
-}

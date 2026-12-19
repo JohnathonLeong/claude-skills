@@ -1,13 +1,13 @@
 # claude-skills
 
-A Claude Code plugin marketplace (`jl-skills`) holding reusable skills for game development and INS/GNSS navigation development.
+A Claude Code plugin marketplace (`jl-skills`) holding reusable skills for app development (games included) and INS/GNSS navigation development.
 
 ## Plugins
 
 | Plugin | Skills | Purpose |
 |---|---|---|
 | `insgps-dev` | `insgps-generic`, `design-discussion-workflow`, `cpp11-portable-no-stdlib`, `qtcreator-msvc2017-build` | Generic INS/GNSS/odometer navigation design (engine and state machine, initialization and yaw finding, GNSS checks, 18-state ESKF, config files, IMU datasheet parameters, researched pitfalls); how to run a design discussion with a question register; portable C++11 without the standard library; Qt Creator 4.11.2 / MSVC2017 32-bit builds. |
-| `mobile-game-dev` | `mobile-app-artifact` | Build, test and publish phone-first HTML apps (games included) as claude.ai artifacts: S25 Ultra layout, tablet scaling, ad strip, phone-frame preview, Playwright checks, GitHub sync, versioning, Android (Google Play) packaging, and a template for new app repos. |
+| `mobile-app-dev` | `mobile-app-artifact` | Build, test and publish phone-first HTML apps (games included) as claude.ai artifacts: S25 Ultra layout, tablet scaling, ad strip, phone-frame preview, Playwright checks, GitHub sync, versioning, Android (Google Play) packaging, and a template for new app repos. |
 
 ## Use it in a repo
 
@@ -18,7 +18,7 @@ Add `.claude/settings.json` to the repo:
   "extraKnownMarketplaces": {
     "jl-skills": { "source": { "source": "github", "repo": "JohnathonLeong/claude-skills" } }
   },
-  "enabledPlugins": { "mobile-game-dev@jl-skills": true }
+  "enabledPlugins": { "mobile-app-dev@jl-skills": true }
 }
 ```
 
@@ -30,7 +30,7 @@ To add it by hand instead, run:
 
 ```
 /plugin marketplace add JohnathonLeong/claude-skills
-/plugin install mobile-game-dev@jl-skills
+/plugin install mobile-app-dev@jl-skills
 /plugin install insgps-dev@jl-skills
 ```
 
@@ -40,7 +40,7 @@ To add it by hand instead, run:
 .claude-plugin/marketplace.json        marketplace catalogue
 plugins/<plugin>/.claude-plugin/plugin.json
 plugins/<plugin>/skills/<skill>/SKILL.md
-plugins/mobile-game-dev/templates/new-app/   starting files for a new app repo (README, CHANGELOG, gitignore, dot-claude/ settings and skill outline; rename on copy)
+plugins/mobile-app-dev/templates/new-app/   starting files for a new app repo (README, CHANGELOG, gitignore, dot-claude/ settings and skill outline; rename on copy)
 ```
 
 To add a new plugin, create its folder under `plugins/` and list it in `marketplace.json`. To change an existing plugin, bump its `version` in `plugin.json`.

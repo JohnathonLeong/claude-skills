@@ -1,11 +1,11 @@
 ---
 name: {{app-slug}}
-description: Work on {{APP_NAME}}, {{ONE_LINE_DESCRIPTION_LOWER}} in this repo. Use for any change to its content, features, UI or publishing. Also load the generic `mobile-game-dev:mobile-app-artifact` skill (from the jl-skills plugin marketplace, enabled in `.claude/settings.json`).
+description: Work on {{APP_NAME}}, {{ONE_LINE_DESCRIPTION_LOWER}} in this repo. Use for any change to its content, features, UI or publishing. Also load the generic `mobile-app-dev:mobile-app-artifact` skill (from the jl-skills plugin marketplace, enabled in `.claude/settings.json`).
 ---
 
 # {{APP_NAME}}
 
-The app is a single file, `index.html`, at the root of this repo. Also follow the generic **mobile-game-dev:mobile-app-artifact** skill (from `JohnathonLeong/claude-skills`) for layout, testing, versioning and publishing.
+The app is a single file, `index.html`, at the root of this repo. Also follow the generic **mobile-app-dev:mobile-app-artifact** skill (from `JohnathonLeong/claude-skills`) for layout, testing, versioning and publishing.
 
 ## Where it lives
 

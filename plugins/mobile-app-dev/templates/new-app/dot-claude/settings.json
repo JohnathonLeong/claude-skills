@@ -2,5 +2,5 @@
   "extraKnownMarketplaces": {
     "jl-skills": { "source": { "source": "github", "repo": "JohnathonLeong/claude-skills" } }
   },
-  "enabledPlugins": { "mobile-game-dev@jl-skills": true }
+  "enabledPlugins": { "mobile-app-dev@jl-skills": true }
 }

@@ -1,0 +1,8 @@
+{
+  "name": "mobile-app-dev",
+  "version": "1.9.0",
+  "description": "Build, test and publish phone-first HTML apps (games included) as claude.ai artifacts, with a GitHub repo kept in step.",
+  "author": {
+    "name": "JohnathonLeong"
+  }
+}

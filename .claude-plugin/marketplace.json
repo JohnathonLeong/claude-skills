@@ -4,13 +4,13 @@
     "name": "JohnathonLeong"
   },
   "metadata": {
-    "description": "Reusable Claude Code skills: building and shipping games, and INS/GNSS navigation development."
+    "description": "Reusable Claude Code skills: building and shipping phone-first apps (games included), and INS/GNSS navigation development."
   },
   "plugins": [
     {
-      "name": "mobile-game-dev",
-      "source": "./plugins/mobile-game-dev",
-      "description": "Build, test and publish phone-first HTML games as claude.ai artifacts, with a GitHub repo kept in step."
+      "name": "mobile-app-dev",
+      "source": "./plugins/mobile-app-dev",
+      "description": "Build, test and publish phone-first HTML apps (games included) as claude.ai artifacts, with a GitHub repo kept in step."
     },
     {
       "name": "insgps-dev",

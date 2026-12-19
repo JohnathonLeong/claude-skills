@@ -110,7 +110,7 @@ Electronics Tutor's `android/` folder is a working example. Take only the parts 
 
 ## Creating a repo for a new app
 
-Every new app (game or not) starts from the template in this plugin, `templates/new-app/`, so its repo has the same layout and its skill the same sections from day one. In a session the plugin's files are under `~/.claude/plugins/cache/jl-skills/mobile-game-dev/<version>/`; otherwise clone `JohnathonLeong/claude-skills`.
+Every new app (game or not) starts from the template in this plugin, `templates/new-app/`, so its repo has the same layout and its skill the same sections from day one. In a session the plugin's files are under `~/.claude/plugins/cache/jl-skills/mobile-app-dev/<version>/`; otherwise clone `JohnathonLeong/claude-skills`.
 
 1. **Agree the names** with the user: the app name, the repo name (spaces become dashes), the skill slug (lower case with dashes, e.g. `electronics-tutor`) and the Android package name (`com.devotg.<appname>`, lower case, no separators).
 2. **Create the repo:** call `offer_new_repository` with the repo name. The user creates it in the form that appears (private unless they choose public), then names it in their next message. Don't create it any other way.
@@ -154,4 +154,4 @@ Rules:
 
 ## Improving this skill
 
-This skill lives in the `JohnathonLeong/claude-skills` marketplace repo, under `plugins/mobile-game-dev/`. When a lesson from one app applies to all apps, edit it there, bump `version` in `plugin.json`, and push. App repos pick up the new version through `claude plugin update`, or the next time a session installs the plugin.
+This skill lives in the `JohnathonLeong/claude-skills` marketplace repo, under `plugins/mobile-app-dev/`. When a lesson from one app applies to all apps, edit it there, bump `version` in `plugin.json`, and push. App repos pick up the new version through `claude plugin update`, or the next time a session installs the plugin.
