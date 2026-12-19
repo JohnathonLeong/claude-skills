@@ -1,5 +1,5 @@
 ---
-name: mobile-game-artifact
+name: mobile-app-artifact
 description: Build, test and publish a phone-first single-page HTML app (games included) as a claude.ai artifact, with a phone-frame preview, a reserved ad-banner strip, Playwright checks, and a GitHub repo kept in step. Use when making or changing a mobile web app or game that is published as an artifact, especially for Android phones and tablets.
 ---
 
