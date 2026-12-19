@@ -15,5 +15,5 @@ It's a single file with no build step: open `index.html` in a browser. On a desk
 
 ## Project notes
 
-- Version history: `CHANGELOG.md`. The version is set once, in `const VERSION` near the top of the script in `index.html`.
+- Version history: `Change-Log.md`. The version is set once, in `const VERSION` near the top of the script in `index.html`.
 - Working notes for Claude Code sessions: `.claude/skills/{{app-slug}}/SKILL.md`.

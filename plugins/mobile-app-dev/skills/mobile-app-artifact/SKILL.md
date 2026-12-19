@@ -36,7 +36,38 @@ Every project (each app, and this plugin) has a release version. The user asked 
 - **Code:** `const VERSION = 'x.y.z';` at the top of the app's script in `index.html`, the only place it's set. Shown on the title screen in small text ("Version 1.0.0") and on the test hook (e.g. `window.CB.VERSION`).
 - **Android:** `app/build.gradle` reads `versionName` from that constant (a regex over `../index.html`), so it can't drift.
 - **Android versionCode** (an integer, set by hand): +1 for every bundle uploaded to Play, because Play refuses a code it has seen, even from a release that never went out. A bundle never uploaded, or rejected by Play before it was accepted, doesn't use up a code: rebuild with the same one.
-- **`CHANGELOG.md`** (repo root): add each change under "Unreleased" as it's made. When cutting a version, rename that heading `## x.y.z (date)`, plus `· Android versionCode N` for a store build. Keep each entry's opening lines under 500 characters, so they paste into Play's "What's new".
+- **`Change-Log.md`** (repo root): the app's change history, in the format below (the user's format, 2026-12-19). An older app with `CHANGELOG.md` renames it (`git mv`) and converts it the next time it's touched.
+
+**Change log format**
+- **Top of the file:** how versions work, where releases are (the Git tags), what "Unreleased" means, the tag table, and the "What's new" rules below.
+- **Tags:** every change starts with one tag:
+
+  | Tag | Use for | In "What's new"? |
+  |---|---|---|
+  | `[Bugs Fixed]` | Something that didn't work as it should is fixed | Yes |
+  | `[Features]` | Something new that players can do or see | Yes |
+  | `[Content]` | Levels, chapters or text added or changed | Yes |
+  | `[Improvement]` | Something that already worked now works or looks better | Yes |
+  | `[Ads]` | Ads, consent or privacy | Yes |
+  | `[Build]` | The Android wrapper or build, with no change for players | No |
+  | `[Dev]` | Repository notes and tools only, not in the app | No |
+
+- **"Unreleased (since x.y.z)"** at the top, built from the commits since the latest release tag (`git log <tag>..HEAD`), with these parts in order:
+  1. The tag and commit it's compared against, and the suggested next version and versionCode, with the reason (e.g. PATCH: fixes only).
+  2. **What's new (paste into Play Console):** a fenced block wrapped in `<en-US>` … `</en-US>`, under 500 characters.
+  3. **Changes players will notice:** numbered, each with its tag, a bold title, and points for before, after, and whether answers or saved data are affected. Name the tracking-list item it closes (e.g. PS#2.1).
+  4. **Changes under the hood (no change for players):** `[Build]` items.
+  5. **Development-only changes (not in the app):** `[Dev]` items.
+  6. **Checks done for these changes:** each check and its result.
+  7. **Before uploading this release:** the steps (set `VERSION`, raise versionCode, rename the heading, build, sign and upload, paste "What's new", create the GitHub release).
+- **"What's new" block:** written from "Changes players will notice" onwards, leaving out `[Build]` and `[Dev]`. Short, generic statements grouped under their tag name, with no level names, part names or other detail; similar changes share one line. Example:
+  ```
+  <en-US>
+  Bugs Fixed:
+  - Resolved overlapping items.
+  </en-US>
+  ```
+- **Cutting a version:** rename "Unreleased (since x.y.z)" to `## x.y.z (date)`, plus `· Android versionCode N` for a store build, and start a new empty "Unreleased" above it. Each released version keeps its "What's new" block and a "Details" list of tagged changes.
 - **Artifact:** start the publish `label` with the version, e.g. `v1.1.0 chapters 13–14`.
 - **The app's skill:** records the current release (version, versionCode, tag).
 
@@ -48,7 +79,7 @@ Every project (each app, and this plugin) has a release version. The user asked 
 **Hotfix for a released version** (standard practice: Semantic Versioning with a hotfix branch)
 1. Branch from the release tag: `git checkout -b hotfix/X.Y.Z+1 vX.Y.Z`.
 2. Fix only the bug. Leave unreleased work on `main` out of it.
-3. Bump PATCH (e.g. 1.0.0 → 1.0.1), raise the versionCode, add a CHANGELOG entry.
+3. Bump PATCH (e.g. 1.0.0 → 1.0.1), raise the versionCode, add a `Change-Log.md` entry.
 4. Test, and check that users' saved data from the old version still loads (`localStorage` keys and format).
 5. Build, release, and tag the release commit `vX.Y.Z+1`.
 6. Merge the hotfix branch back into `main`, so the next release keeps the fix.
@@ -171,7 +202,7 @@ Every new app (game or not) starts from this plugin's template, `templates/new-a
 2. **Create the repo:** call `offer_new_repository` with the repo name. The user creates it in the form (private unless they choose public), then names it in their next message. Don't create it any other way.
 3. **Attach it:** `add_repo` with access `push`, clone it into `/home/user/<repo>`, then `register_repo_root`.
 4. **Copy the template** into the clone:
-   - `README.md`, `CHANGELOG.md` → as they are.
+   - `README.md`, `Change-Log.md` → as they are.
    - `dot-claude/settings.json` → `.claude/settings.json` (enables this plugin for every later session on the repo).
    - `dot-claude/skills/APP-SLUG/SKILL.md` and `Tracking-List.md` → `.claude/skills/<skill-slug>/`.
    - `gitignore` → `.gitignore`.
@@ -199,7 +230,7 @@ Every skill keeps its outstanding items in a file named **`Tracking-List.md`** i
 **Layout**
 1. **Summary** (section 1) at the top: a table with the number of open items per category and the total, and the date last updated. Update it whenever an item is added or removed.
 2. **Categories,** each a table (#, item, details, date logged) or "None.". Write the details column as short points, not sentences: start each with `• ` and separate them with `<br>`; indent sub-points with `&nbsp;&nbsp;◦ `.
-   - **Bugs:** must be fixed in the next release. When fixed, remove it and note the fix in `CHANGELOG.md` under "Unreleased".
+   - **Bugs:** must be fixed in the next release. When fixed, remove it and note the fix in `Change-Log.md` under "Unreleased".
    - **Future Dev:** ideas deferred by the user. Don't build until the user picks one up.
    - **Open Questions:** waiting for the user's answer.
    - Add another category only if the user asks for one.

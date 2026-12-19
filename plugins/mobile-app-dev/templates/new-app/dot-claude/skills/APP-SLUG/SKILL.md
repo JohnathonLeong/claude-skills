@@ -39,7 +39,7 @@ Rules the user has set for this app. Add each new rule here as soon as the user 
 Follows the generic skill's **Versioning** rules.
 - **Current release:** none yet (the first release to players is 1.0.0, Android versionCode 1).
 - **Where it's set:** `const VERSION` at the top of the script in `index.html`, shown on the title screen and exposed on the test hook.
-- **History:** `CHANGELOG.md`. New work goes under "Unreleased" until a version is cut.
+- **History:** `Change-Log.md`, in the generic skill's "Change log format" (section 2). New work goes under "Unreleased" until a version is cut.
 
 ## Code map (`index.html`)
 
