@@ -209,7 +209,7 @@ Every skill keeps its outstanding items in a file named **`Tracking-List.md`** i
    - An item that moves to another section gets that section's next number; say the old and new numbers in the reply.
 
 **Rules**
-- **Read** the list at the start of a task, and mention items when they're relevant or the user asks what's next.
+- **Start of every session:** read both tracking lists, this skill's (GS) and the app's (PS), and show the user their open items (numbers and titles, grouped by section, or "no open items") before starting work. After that, mention items when they're relevant or the user asks what's next.
 - **Add** an item when a bug is left for later, the user defers an idea, or a question goes unanswered.
 - **Remove** an item once it's decided or done, and record the outcome where it belongs (a rule in the skill, a fix in the changelog, or a new item).
 - **Commit** list changes with the session's other work, so they're never lost.
