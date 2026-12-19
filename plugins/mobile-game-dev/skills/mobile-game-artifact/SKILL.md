@@ -83,6 +83,7 @@ Chromium and Playwright are pre-installed: `require('playwright')`, `chromium.la
    - Every unintended passing build is a bug to fix: change the parts on offer, add a goal, or fix the engine if the physics is wrong. Builds that are the same circuit with parts swapped are fine.
    - **"Find the fault" levels** (sockets pre-filled with one part wrong): check that the starting build fails with a clear message and the fixed build passes.
    - **Engine changes:** keep a copy of the last committed `index.html` and compare every level's results old against new. Expect zero differences outside the levels you meant to change.
+4a. **Play every level with real input** before a store release, on phone and both tablet sizes: for each level take its recorded answer, or brute-force one in the page (the audit's method), then enter it with `page.tap` (part, then socket, then Power on), answer questions with Submit, set knob sliders into their passing range, and expect the success sheet fully on screen with no page errors. Tap a socket's own hit area, not its whole group: the group's centre can fall on empty space beside its label. "Find the fault" levels need the preset part flipped (tap the socket, then Flip) or swapped by a drag. When a few levels fail identically on every screen size, suspect the test script before the game.
 5. **Long scripts:** wrap them in `timeout 600`. A command still running after 2 minutes moves to the background; wait for its notification, and don't start a second copy.
 
 ## Publishing
