@@ -1,11 +1,11 @@
 ---
 name: mobile-game-artifact
-description: Build, test and publish a phone-first HTML game (or other single-page app) as a claude.ai artifact, with a phone-frame preview, a reserved ad-banner strip, Playwright checks, and a GitHub repo kept in step. Use when making or changing a mobile web game or puzzle app that is published as an artifact, especially for Android phones and tablets.
+description: Build, test and publish a phone-first single-page HTML app (games included) as a claude.ai artifact, with a phone-frame preview, a reserved ad-banner strip, Playwright checks, and a GitHub repo kept in step. Use when making or changing a mobile web app or game that is published as an artifact, especially for Android phones and tablets.
 ---
 
-# Phone-first game as a claude.ai artifact
+# Phone-first app as a claude.ai artifact
 
-A generic workflow for a single-file HTML game that the user tests in the claude.ai side panel and later ships on Android phones. Game-specific skills (such as `electronics-tutor`) build on this one.
+A generic workflow for a single-file HTML app (a game or any other app) that the user tests in the claude.ai side panel and later ships on Android phones and tablets. Each app's own skill (such as `electronics-tutor`) builds on this one.
 
 ## Standing user preferences
 
@@ -18,20 +18,20 @@ A generic workflow for a single-file HTML game that the user tests in the claude
 
 ## Versioning
 
-Every project (each game, and this plugin) carries a release version. The user asked for this for all current and future projects.
+Every project (each app, and this plugin) carries a release version. The user asked for this for all current and future projects.
 
 **Version name: MAJOR.MINOR.PATCH**, starting at **1.0.0** for the first release to players (a store upload, or the first share outside the user).
-- **MINOR** (1.0.0 → 1.1.0): new content or features, such as new levels or chapters, a new mechanic, or a change to ads.
-- **PATCH** (1.1.0 → 1.1.1): fixes only, such as a level bug, a typo or a layout problem.
+- **MINOR** (1.0.0 → 1.1.0): new content or features, or a change to ads.
+- **PATCH** (1.1.0 → 1.1.1): fixes only, such as a bug, a typo or a layout problem.
 - **MAJOR** (1.x → 2.0.0): a milestone or redesign, such as the planned content being complete or a new look. Agree it with the user.
 
 **Where it lives**
-- **One place:** `const VERSION = 'x.y.z';` at the top of the game's script in `index.html`. Show it on the title screen (small text, for example "Version 1.0.0") and expose it on the test hook (`window.CB.VERSION`).
+- **One place:** `const VERSION = 'x.y.z';` at the top of the app's script in `index.html`. Show it on the title screen (small text, for example "Version 1.0.0") and expose it on the test hook (`window.CB.VERSION`).
 - **Android:** `app/build.gradle` reads `versionName` from that constant (a regex over `../index.html`), so it can't drift.
 - **History:** `CHANGELOG.md` in the repo root. Add each change under "Unreleased" as it's made; when a version is cut, rename that heading to `## x.y.z (date)` (plus `· Android versionCode N` for a store build). Keep each entry's opening lines under 500 characters so they paste into Play's "What's new".
 - **Git:** tag the release commit `vX.Y.Z` and push the tag (`git push origin vX.Y.Z`). The tag is what lets a later session restore that exact release (`git checkout vX.Y.Z`); builds such as `.aab` files are never committed and can always be rebuilt from it. In claude.ai cloud sessions the git proxy refuses tag pushes and the GitHub API refuses ref writes, so there give the user the commit and ask them to create the tag on GitHub (Releases → Draft a new release → new tag `vX.Y.Z` on that commit), pasting the CHANGELOG entry as the notes. Give them the exact steps: Releases → Draft a new release → Choose a tag → type `vX.Y.Z` → "Create new tag on publish" → Target (branch, or Recent commits for an exact commit) → title and notes → Publish.
 - **Artifact:** start the publish `label` with the version when one is cut, for example `v1.1.0 chapters 13–14`.
-- **The game's skill** records the current release (version, versionCode, tag) in its own Versioning section.
+- **The app's skill** records the current release (version, versionCode, tag) in its own Versioning section.
 
 **When it moves**
 - **Cut a version** whenever a build goes to players: every store upload, and whenever the user asks for a release. Several changes between releases share one bump, choosing the largest kind among them.
@@ -64,10 +64,9 @@ Every project (each game, and this plugin) carries a release version. The user a
 
 ## Editing safely
 
-- Keep the game as one `index.html` with no build step and no external scripts, because the artifact CSP blocks them. Google Fonts via fonts.gstatic.com is fine.
+- Keep the app as one `index.html` with no build step and no external scripts, because the artifact CSP blocks them. Google Fonts via fonts.gstatic.com is fine.
 - Make multi-line or exact edits with the Edit tool, or with a Python script saved by Write and then run with `python3 file.py`. Assert that each `old` string occurs exactly once. Avoid long heredocs inside Bash: the safety checker can misread them and refuse the command.
-- Expose a test hook such as `window.CB = {LEVELS, evaluate, ...}` so scripts can drive the game logic directly.
-- **Keep level titles unique** across the whole game. Scripts find levels by title, and an edit aimed at one level can silently land on another with the same name.
+- Expose a test hook such as `window.APP = {...}` (the app's data and key functions) so scripts can drive its logic directly.
 - **Secrets:** never print, `cat` or grep a password or any other secret into the conversation. Hand secret files to the user with SendUserFile instead.
 - **Deleting files:** use full absolute paths in `rm`, never `cd dir && rm *`; the safety checker refuses the second form.
 
@@ -79,12 +78,8 @@ Chromium and Playwright are pre-installed: `require('playwright')`, `chromium.la
 2. **Phone run:** at 412 × 915, play the changed flow by clicking real elements. Check state through the DOM, then take a screenshot (deviceScaleFactor 1) and look at it.
 3. **Panel run:** at about 600 × 780, the side-panel size, check that the phone frame scales and that taps still land on the right element.
 3a. **Tablet run (Android assets page):** open the assets copy of the page with Playwright `isMobile: true, hasTouch: true` (that honours the viewport meta tag, as the WebView does) at about 600 × 880 and 800 × 1130. Check that the layout fills the width and that real taps (`page.tap`) land on the right element.
-4. **Content checks:** brute-force every level's solution space, and test every screen for overlapping text using `getBBox()` intersections on SVG text.
-   - Include **reversed (flipped) parts** in the brute force. Many shortcut answers only show up with a part turned round.
-   - Every unintended passing build is a bug to fix: change the parts on offer, add a goal, or fix the engine if the physics is wrong. Builds that are the same circuit with parts swapped are fine.
-   - **"Find the fault" levels** (sockets pre-filled with one part wrong): check that the starting build fails with a clear message and the fixed build passes.
-   - **Engine changes:** keep a copy of the last committed `index.html` and compare every level's results old against new. Expect zero differences outside the levels you meant to change.
-4a. **Play every level with real input** before a store release, on phone and both tablet sizes: for each level take its recorded answer, or brute-force one in the page (the audit's method), then enter it with `page.tap` (part, then socket, then Power on), answer questions with Submit, set knob sliders into their passing range, and expect the success sheet fully on screen with no page errors. Tap a socket's own hit area, not its whole group: the group's centre can fall on empty space beside its label. "Find the fault" levels need the preset part flipped (tap the socket, then Flip) or swapped by a drag. When a few levels fail identically on every screen size, suspect the test script before the game.
+4. **Content checks:** run the checks listed in the app's own skill, and test every screen for overlapping text using `getBBox()` intersections on SVG text.
+4a. **Before a store release,** go through every screen and flow with real taps (`page.tap`) on phone and both tablet sizes, and expect no page errors. The app's skill says how to cover its own content.
 5. **Long scripts:** wrap them in `timeout 600`. A command still running after 2 minutes moves to the background; wait for its notification, and don't start a second copy.
 
 ## Publishing
@@ -94,7 +89,7 @@ Chromium and Playwright are pre-installed: `require('playwright')`, `chromium.la
 3. **Keep the returned `version`:** it is the next `base_version`.
 4. **Commit and push to the GitHub repo** too, so the repo and the artifact stay in step:
    - Commit messages end with the session's attribution lines.
-   - Push to `main` unless the user asks for branches. This is the user's own solo repo, created for this game.
+   - Push to `main` unless the user asks for branches. This is the user's own solo repo, created for this app.
 5. **Reply** with the change summary and the artifact link.
 
 ## Android packaging (Google Play)
@@ -153,4 +148,4 @@ For **To discuss further:**
 
 ## Improving this skill
 
-This skill lives in the `JohnathonLeong/claude-skills` marketplace repo, under `plugins/mobile-game-dev/`. When a lesson from one game applies to all games, edit it there, bump `version` in `plugin.json`, and push. Game repos pick up the new version through `claude plugin update`, or the next time a session installs the plugin.
+This skill lives in the `JohnathonLeong/claude-skills` marketplace repo, under `plugins/mobile-game-dev/`. When a lesson from one app applies to all apps, edit it there, bump `version` in `plugin.json`, and push. App repos pick up the new version through `claude plugin update`, or the next time a session installs the plugin.
