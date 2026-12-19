@@ -187,6 +187,15 @@ Every skill keeps its outstanding items in a file named **`Tracking-List.md`** i
 - **This skill:** `Tracking-List.md` next to this file, for items about the framework or all apps (committed to `JohnathonLeong/claude-skills`).
 - A skill's folder holds only `SKILL.md` and `Tracking-List.md` unless the user asks for more.
 
+**Creating a tracking list**
+- **When:** for every new app (section 8, step 4), and for any existing app or skill whose folder has no `Tracking-List.md`. Create it before adding the first item, not only when one comes up.
+- **How:** copy the template's `dot-claude/skills/APP-SLUG/Tracking-List.md` into the skill's folder, then:
+  - replace `{{APP_NAME}}` with the app's name and `{{DATE}}` with today's date;
+  - keep the four sections, their numbers and their order, all "None." and the summary at 0;
+  - if the app's `SKILL.md` still holds an old tracking list, move its items into the new file (renumbered by section, e.g. its first bug becomes #2.1), tell the user the old and new numbers, and leave only a pointer in `SKILL.md`.
+- **Point to it:** the app's `SKILL.md` ends with a short "Tracking list" section saying the items are in `Tracking-List.md`, to read it at the start of a task, and that the rules are in this skill's section 9. The template's skill outline already has this.
+- **Commit** the new file with the session's other work.
+
 **Layout**
 1. **Summary** (section 1) at the top: a table with the number of open items per category and the total, and the date last updated. Update it whenever an item is added or removed.
 2. **Categories,** each a table (#, item, details, date logged) or "None.":
