@@ -115,6 +115,8 @@ Electronics Tutor's `android/` folder is the working example; copy it for a new 
 
 ## Creating a repo for a new app
 
+There's no starter app shell (decided 2026-12-19): every app is different, so each `index.html` is built for its own needs, following the layout rules above.
+
 Every new app (game or not) starts from the template in this plugin, `templates/new-app/`, so its repo has the same layout and its skill the same sections from day one. In a session the plugin's files are under `~/.claude/plugins/cache/jl-skills/mobile-game-dev/<version>/`; otherwise clone `JohnathonLeong/claude-skills`.
 
 1. **Agree the names** with the user: the app name, the repo name (spaces become dashes), the skill slug (lower case with dashes, e.g. `electronics-tutor`) and the Android package name (`com.devotg.<appname>`, lower case, no separators).
@@ -150,7 +152,6 @@ For **To discuss further:**
 
 | # | Topic | Context | Raised |
 |---|---|---|---|
-| 2 | Starter game shell | The phone shell (title screen, home screen with progress bars, phone-frame preview, ad strip, tray, drag and drop, Submit flow) could be pulled out of Electronics Tutor into a reusable starter `index.html` in this plugin. Not decided. | 2026-12-15 |
 | 3 | Android wrapper template | The `android/` folder and `tools/android-assets.js` from Electronics Tutor could become a reusable template in this plugin (package name, AdMob IDs and app name as settings). Not decided. | 2026-12-15 |
 | 4 | Rollback and hotfix procedure | Offered as a written procedure (branch from an old tag, fix, release as a higher version, merge back, check saved-progress compatibility, halt a Play rollout). The user said "not for now". | 2026-12-15 |
 
