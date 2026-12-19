@@ -5,153 +5,201 @@ description: Build, test and publish a phone-first single-page HTML app (games i
 
 # Phone-first app as a claude.ai artifact
 
-A generic workflow for a single-file HTML app (a game or any other app) that the user tests in the claude.ai side panel and later ships on Android phones and tablets. Each app's own skill (such as `electronics-tutor`) builds on this one.
+Generic workflow for a single-file HTML app (game or not): tested in the claude.ai side panel, shipped later on Android phones and tablets. Each app's own skill (e.g. `electronics-tutor`) builds on this one.
 
-## Standing user preferences
+## 1. Working with the user
 
-- **Give the artifact link after every update**, in every reply that publishes. The link stays the same between versions, so remind the user to reload the panel.
-- Keep replies short: what changed, how it was checked, and the link.
-- Ask before big redesigns or new content batches. Plan first if the user says "do not proceed yet".
-- Make only original games. No recreations of existing titles.
-- **Keep a tracking list** of outstanding bugs, deferred ideas and open questions (see **Tracking list** below).
-- **Version every project** (see Versioning below). Tell the user the version and what changed whenever it moves.
+- **Replies:** short. What changed, how it was checked, and the artifact link.
+- **Artifact link:** in every reply that publishes. It stays the same between versions, so remind the user to reload the panel.
+- **Ask first:** before big redesigns or new content batches. If the user says "do not proceed yet", plan only.
+- **Original work only:** no recreations of existing games or titles.
+- **Versions:** tell the user the version and what changed whenever it moves (section 2).
+- **Tracking list:** keep one per skill (section 9).
 
-## Versioning
+## 2. Versioning
 
-Every project (each app, and this plugin) carries a release version. The user asked for this for all current and future projects.
+Every project (each app, and this plugin) has a release version. The user asked for this for all current and future projects.
 
-**Version name: MAJOR.MINOR.PATCH**, starting at **1.0.0** for the first release to players (a store upload, or the first share outside the user).
+**Numbers: MAJOR.MINOR.PATCH**
+- First release to users (a store upload, or the first share outside the user) is **1.0.0**, and Android versionCode 1, whatever earlier test builds were called.
+- **PATCH** (1.1.0 → 1.1.1): fixes only (bug, typo, layout).
 - **MINOR** (1.0.0 → 1.1.0): new content or features, or a change to ads.
-- **PATCH** (1.1.0 → 1.1.1): fixes only, such as a bug, a typo or a layout problem.
-- **MAJOR** (1.x → 2.0.0): a milestone or redesign, such as the planned content being complete or a new look. Agree it with the user.
+- **MAJOR** (1.x → 2.0.0): a milestone or redesign (planned content complete, a new look). Agree it with the user.
+- Several changes between releases share one bump: the largest kind among them.
 
-**Where it lives**
-- **One place:** `const VERSION = 'x.y.z';` at the top of the app's script in `index.html`. Show it on the title screen (small text, for example "Version 1.0.0") and expose it on the test hook (`window.CB.VERSION`).
+**When to cut a version**
+- Whenever a build goes to users: every store upload, and whenever the user asks for a release.
+- Artifact-only work in progress doesn't need one: it collects under "Unreleased".
+
+**Where it's recorded**
+- **Code:** `const VERSION = 'x.y.z';` at the top of the app's script in `index.html`, the only place it's set. Shown on the title screen in small text ("Version 1.0.0") and on the test hook (e.g. `window.CB.VERSION`).
 - **Android:** `app/build.gradle` reads `versionName` from that constant (a regex over `../index.html`), so it can't drift.
-- **History:** `CHANGELOG.md` in the repo root. Add each change under "Unreleased" as it's made; when a version is cut, rename that heading to `## x.y.z (date)` (plus `· Android versionCode N` for a store build). Keep each entry's opening lines under 500 characters so they paste into Play's "What's new".
-- **Git:** tag the release commit `vX.Y.Z` and push the tag (`git push origin vX.Y.Z`). The tag is what lets a later session restore that exact release (`git checkout vX.Y.Z`); builds such as `.aab` files are never committed and can always be rebuilt from it. In claude.ai cloud sessions the git proxy refuses tag pushes and the GitHub API refuses ref writes, so there give the user the commit and ask them to create the tag on GitHub (Releases → Draft a new release → new tag `vX.Y.Z` on that commit), pasting the CHANGELOG entry as the notes. Give them the exact steps: Releases → Draft a new release → Choose a tag → type `vX.Y.Z` → "Create new tag on publish" → Target (branch, or Recent commits for an exact commit) → title and notes → Publish.
-- **Artifact:** start the publish `label` with the version when one is cut, for example `v1.1.0 chapters 13–14`.
-- **The app's skill** records the current release (version, versionCode, tag) in its own Versioning section.
+- **Android versionCode** (an integer, set by hand): +1 for every bundle uploaded to Play, because Play refuses a code it has seen, even from a release that never went out. A bundle never uploaded, or rejected by Play before it was accepted, doesn't use up a code: rebuild with the same one.
+- **`CHANGELOG.md`** (repo root): add each change under "Unreleased" as it's made. When cutting a version, rename that heading `## x.y.z (date)`, plus `· Android versionCode N` for a store build. Keep each entry's opening lines under 500 characters, so they paste into Play's "What's new".
+- **Artifact:** start the publish `label` with the version, e.g. `v1.1.0 chapters 13–14`.
+- **The app's skill:** records the current release (version, versionCode, tag).
 
-**When it moves**
-- **Cut a version** whenever a build goes to players: every store upload, and whenever the user asks for a release. Several changes between releases share one bump, choosing the largest kind among them.
-- **Artifact-only work in progress** doesn't need a new version; it collects under "Unreleased".
-- **Android versionCode** (an integer, separate from the name): +1 for every bundle meant for upload, because Play refuses a code it has seen, even from an upload that was never released. A bundle that was never uploaded doesn't use up a code: rebuild with the same code instead.
-- Before the first upload, the first release is 1.0.0 / versionCode 1, whatever earlier test builds were labelled.
+**Git tags**
+- Tag the release commit `vX.Y.Z`. A later session restores that release with `git checkout vX.Y.Z`. Builds (`.aab` and so on) are never committed: they're rebuilt from the tag.
+- Outside cloud sessions, push it: `git push origin vX.Y.Z`.
+- In claude.ai cloud sessions, tag pushes and GitHub's API for releases and tags are refused, so give the user the commit and these steps: Releases → Draft a new release → Choose a tag → type `vX.Y.Z` → "Create new tag on publish" → Target (the branch, or Recent commits for an exact commit) → title, and the CHANGELOG entry as notes → Publish.
 
-**Hotfix for a released version** (standard practice: Semantic Versioning plus a hotfix branch):
-1. Branch from the release's tag: `git checkout -b hotfix/X.Y.Z+1 vX.Y.Z`.
+**Hotfix for a released version** (standard practice: Semantic Versioning with a hotfix branch)
+1. Branch from the release tag: `git checkout -b hotfix/X.Y.Z+1 vX.Y.Z`.
 2. Fix only the bug. Leave unreleased work on `main` out of it.
-3. Bump the PATCH version (for example 1.0.0 → 1.0.1), raise the Android versionCode, and add a CHANGELOG entry.
-4. Test, then check that users' saved data from the old version still loads (`localStorage` keys and their format).
-5. Build and release it, and tag the release commit `vX.Y.Z+1`.
-6. Merge the hotfix branch back into `main`, so the fix isn't lost in the next release.
+3. Bump PATCH (e.g. 1.0.0 → 1.0.1), raise the versionCode, add a CHANGELOG entry.
+4. Test, and check that users' saved data from the old version still loads (`localStorage` keys and format).
+5. Build, release, and tag the release commit `vX.Y.Z+1`.
+6. Merge the hotfix branch back into `main`, so the next release keeps the fix.
 7. If a Play staged rollout of the bad version is still running, halt it in Play Console.
 
 **This plugin:** bump `version` in `plugin.json` by the same rules whenever a skill changes.
 
-## Layout rules
+## 3. Layout
 
 - **Reference phone:** Samsung Galaxy S25 Ultra, **412 × 915 CSS px**, portrait.
-- **App shell:** a flex column of header, content (takes the leftover space) and a dark control deck at the bottom. Make tap targets at least 44 px, and use `100dvh` with `env(safe-area-inset-bottom)`.
-- **Tablets:** check the Android app at 7" and 10" tablet sizes as well as phones (Playwright with `isMobile: true`). How the app uses the extra space is decided per app. If the page changes its viewport meta tag, the WebView needs `setUseWideViewPort(true)` or it ignores the tag.
-- **Ad strip:** reserve a fixed bottom strip, `--ad: 60px` plus the safe-area inset, holding `<div id="ad-slot">` sized for a 320 × 50 banner. Nothing in the app may draw over it, and sheets and pop-ups stop above it. Real Google ads can't load inside an artifact because of its CSP, so this is a placeholder only. Real ads come from AdMob in an Android WebView wrapper, or AdSense when the page is self-hosted.
-- **Phone-frame preview** for testing in the side panel or on a desktop:
-  - `@media (min-width:460px)` turns the app into a `.phone` box of exactly 412 × 915, centred with `transform: translate(-50%,-50%) scale(var(--k))`.
+- **Shell:** flex column of header, content (takes the leftover space) and a dark control deck at the bottom. Tap targets at least 44 px. Use `100dvh` and `env(safe-area-inset-bottom)`.
+- **Ad strip:** fixed at the bottom, `--ad: 60px` plus the safe-area inset, holding `<div id="ad-slot">` sized for a 320 × 50 banner.
+  - Nothing draws over it; sheets and pop-ups stop above it.
+  - In an artifact it's a placeholder only: real Google ads can't load there (CSP). Real ads come from AdMob in the Android app, or AdSense when the page is self-hosted.
+- **Phone-frame preview** (side panel, desktop):
+  - `@media (min-width:460px)` makes the app a `.phone` box of exactly 412 × 915, centred with `transform: translate(-50%,-50%) scale(var(--k))`.
   - JS sets `--k = min(1, (innerWidth-24)/412, (innerHeight-60)/915)` and updates it on resize.
-  - Show a caption under it such as "Phone preview · Galaxy S25 Ultra · 412 × 915 at 80%".
-  - Put the ad strip inside the frame, absolutely positioned at its bottom, so the preview matches the phone exactly.
+  - Caption underneath, e.g. "Phone preview · Galaxy S25 Ultra · 412 × 915 at 80%".
+  - The ad strip sits inside the frame, absolutely positioned at its bottom, so the preview matches the phone.
+- **Tablets:** how the app uses the extra space (7" and 10") is decided per app. Test it (section 5).
 
-## Editing safely
+## 4. Editing safely
 
-- Keep the app as one `index.html` with no build step and no external scripts, because the artifact CSP blocks them. Google Fonts via fonts.gstatic.com is fine.
-- Make multi-line or exact edits with the Edit tool, or with a Python script saved by Write and then run with `python3 file.py`. Assert that each `old` string occurs exactly once. Avoid long heredocs inside Bash: the safety checker can misread them and refuse the command.
-- Expose a test hook such as `window.APP = {...}` (the app's data and key functions) so scripts can drive its logic directly.
-- **Secrets:** never print, `cat` or grep a password or any other secret into the conversation. Hand secret files to the user with SendUserFile instead.
-- **Deleting files:** use full absolute paths in `rm`, never `cd dir && rm *`; the safety checker refuses the second form.
+- **One file:** the app is a single `index.html`, no build step, no external scripts (the artifact CSP blocks them). Google Fonts via fonts.gstatic.com is fine.
+- **Edits:** multi-line or exact edits with the Edit tool, or a Python script saved with Write and run with `python3 file.py`, asserting each `old` string occurs exactly once. No long heredocs in Bash: the safety checker can misread them and refuse the command.
+- **Test hook:** expose e.g. `window.APP = {...}` (the app's data and key functions) so scripts can drive its logic.
+- **Secrets:** never print, `cat` or grep a password or other secret into the conversation. Hand secret files to the user with SendUserFile.
+- **Deleting:** full absolute paths in `rm`, never `cd dir && rm *` (the safety checker refuses that form).
 
-## Verifying with Playwright
+## 5. Verifying with Playwright
 
 Chromium and Playwright are pre-installed: `require('playwright')`, `chromium.launch()`.
 
-1. **Load with no errors:** collect `pageerror` events and expect `[]`.
-2. **Phone run:** at 412 × 915, play the changed flow by clicking real elements. Check state through the DOM, then take a screenshot (deviceScaleFactor 1) and look at it.
-3. **Panel run:** at about 600 × 780, the side-panel size, check that the phone frame scales and that taps still land on the right element.
-3a. **Tablet run (Android assets page):** open the assets copy of the page with Playwright `isMobile: true, hasTouch: true` (that honours the viewport meta tag, as the WebView does) at about 600 × 880 and 800 × 1130. Check that the layout fills the width and that real taps (`page.tap`) land on the right element.
-4. **Content checks:** run the checks listed in the app's own skill, and test every screen for overlapping text using `getBBox()` intersections on SVG text.
-4a. **Before a store release,** go through every screen and flow with real taps (`page.tap`) on phone and both tablet sizes, and expect no page errors. The app's skill says how to cover its own content.
-5. **Long scripts:** wrap them in `timeout 600`. A command still running after 2 minutes moves to the background; wait for its notification, and don't start a second copy.
+1. **No errors:** collect `pageerror` events and expect `[]`.
+2. **Phone:** at 412 × 915, run the changed flow by clicking real elements. Check state through the DOM; take a screenshot (deviceScaleFactor 1) and look at it.
+3. **Side panel:** at about 600 × 780, check the phone frame scales and taps still land on the right element.
+4. **Tablets:** open the Android assets copy of the page with `isMobile: true, hasTouch: true` (honours the viewport meta tag, as the WebView does) at about 600 × 880 (7") and 800 × 1130 (10"). Check the layout and that real taps (`page.tap`) land correctly.
+5. **Content:** run the checks listed in the app's own skill. Test every screen for overlapping text (`getBBox()` intersections on SVG text).
+6. **Before a store release:** go through every screen and flow with real taps on phone, 7" and 10", expecting no page errors. The app's skill says how to cover its content.
+7. **Long scripts:** wrap in `timeout 600`. A command still running after 2 minutes moves to the background: wait for its notification, don't start a second copy.
 
-## Publishing
+## 6. Publishing
 
 1. **First publish of a session:** call `mcp__claude-artifacts__guide` with topic `pages` once.
-2. **Publish** with `mcp__claude-artifacts__publish_files`, using `files=[{as:'index.html', path:<abs path>}]`, the artifact `slug`, the last `base_version`, and a short `label`. Pass `title` only when renaming.
-3. **Keep the returned `version`:** it is the next `base_version`.
-4. **Commit and push to the GitHub repo** too, so the repo and the artifact stay in step:
-   - Commit messages end with the session's attribution lines.
-   - Push to `main` unless the user asks for branches. This is the user's own solo repo, created for this app.
-5. **Reply** with the change summary and the artifact link.
+2. **Publish:** `mcp__claude-artifacts__publish_files` with `files=[{as:'index.html', path:<abs path>}]`, the artifact `slug`, the last `base_version` and a short `label`. Pass `title` only to rename.
+3. **Keep the returned `version`:** it's the next `base_version`.
+4. **Commit and push** so the repo and artifact stay in step: commit messages end with the session's attribution lines; push to `main` unless the user asks for branches (the user's own solo repo).
+5. **Reply** as in section 1.
 
-## Android packaging (Google Play)
+## 7. Android app (Google Play)
 
-Electronics Tutor's `android/` folder is a working example. It lives in the private repo `JohnathonLeong/ElectronicsSimTutor`, with its `tools/` scripts: in a session for another app, attach it with `add_repo` (access `read`) and clone it next to the app's repo to copy from. When copying, rename its package folder and `package` lines to the new app's package name, and adapt `tools/store-shots.js` to the new app's own screens. Take only the parts below, which suit any WebView app; settings such as text zoom, pinch zoom, orientation, link handling and tablet behaviour are decided per app.
+**Example to copy from:** Electronics Tutor, in the private repo `JohnathonLeong/ElectronicsSimTutor`: `android/` (the wrapper) and `tools/android-assets.js`, `tools/launcher-icon.py`, `tools/store-shots.js`.
+- In another app's session, attach it with `add_repo` (access `read`) and clone it next to the app's repo.
+- When copying, rename the package folder and `package` lines to the new app's package name, and adapt `tools/store-shots.js` to the new app's screens.
+- Take only the generic parts below. Text zoom, pinch zoom, orientation, link handling and tablet behaviour are decided per app.
 
-- **Wrapper:** a WebView app with `minSdk` 26 and target/compile SDK at Play's current requirement (36 in 2026). Serve the page through androidx.webkit `WebViewAssetLoader` at `https://appassets.androidplatform.net/assets/index.html`. Never change that origin after release, or users lose their saved data (`localStorage`).
-- **Package name (must match Play Console):** Play only accepts a bundle whose package name matches the app created in Play Console, and it's permanent after the first accepted upload. This user's Play Console apps use `com.devotg.<appname>` (lower case, no separators, e.g. `com.devotg.electronicstutor`). For a new app, use that pattern for `applicationId` and `namespace`, and put the Java sources under the matching folder (`app/src/main/java/com/devotg/<appname>/`, with the matching `package` line). Before the first upload, ask the user to confirm the package name shown in Play Console. If Play rejects an upload with "needs to have the package name X", change all three to X and rebuild with the same version and versionCode: a rejected upload doesn't use up a code. The AdMob IDs don't depend on the package name. Record the package name in the app's skill.
-- **Assets script** (`tools/android-assets.js`): copies `index.html` into `app/src/main/assets/`, switches web fonts to bundled woff2 files (works offline), turns off the desktop phone frame, sets `--ad:0px` and hides the web ad placeholder (the app draws a real banner below the WebView), and adds any app-only UI such as a Privacy settings button.
-- **Ads:** AdMob anchored adaptive banner in a view below the WebView, never over the page. Google's UMP consent form runs first, and ads load only once it allows; where the rules require it, offer a Privacy settings button that reopens the form (JS bridge). Debug builds use Google's sample banner unit (`ca-app-pub-3940256099942544/9214589741`); only release builds use the user's real unit. Warn the user never to tap their own real ads. Ask whether the Play audience includes under-13s, and set the child-directed flag if so.
-- **Signing:** release bundles are built unsigned; the user signs them before uploading to Play. Keep signing files, and anything about them, out of the repo, the skills and commit messages.
-- **Save the SDK install as the environment's setup script** (update_environment) once a build has worked, so later sessions get the Android SDK without redoing it: download the command-line tools from `dl.google.com`, `sdkmanager` the platform and build-tools into `/opt/android-sdk`, and write `sdk.dir` into each `*/android/local.properties`. Test it first into a scratch SDK folder and build with that. The app's skill names the environment.
-- **Building in a cloud session:** the Android SDK downloads from `dl.google.com`, which the default network blocks. Propose a personal environment named after the repo that allows it (create_environment). If the session started on another environment, `switch_environment` (network only) to the app's environment allows `dl.google.com` but doesn't run its setup script. Install the SDK by hand: download the newest `commandlinetools-linux-*_latest.zip` named in `https://dl.google.com/android/repository/repository2-3.xml` into `/opt/android-sdk/cmdline-tools/latest`, accept the licences, run `sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"`, and write `sdk.dir=/opt/android-sdk` into `android/local.properties`.
-- **Launcher icon from the store icon:** when the user supplies a 512 × 512 store icon, make the adaptive-icon layers from it with a script (Electronics Tutor's `tools/launcher-icon.py`, Pillow). Scale the artwork so its farthest drawn pixel from the centre sits inside the 66 dp safe circle of the 108 dp foreground, on the icon's own background colour, so round and squircle masks never clip it. Also make a white monochrome layer (alpha from distance to the background colour) for themed icons. Write PNGs for mdpi to xxxhdpi into `res/drawable-*dpi/`. Check by previewing the foreground under a circle mask and a rounded-square mask.
-- **Store screenshots:** script them from the Android assets page (Electronics Tutor's `tools/store-shots.js`) into `android/store/screenshots/phone/`, `tablet-7/` and `tablet-10/`. Use 9:16 portrait: phone 405 × 720 at scale 8/3 (1080 × 1920), 7" 608 × 1080 at scale 2 (1216 × 2160), 10" 810 × 1440 at scale 2 (1620 × 2880), all with `isMobile: true`. Show the app's strongest screens first. Play accepts phone shots in the tablet slots, but advise against it: Google wants tablet shots to show the app on a tablet, and phone-shaped ones there can cost featuring on large screens.
-- **Deliver:** `release/<Name>-<version>.aab` for Play and `release/<Name>-<version>-test-ads.apk` for the user's phone, removing older builds that were never uploaded. The store icon (512 × 512) and feature graphic (1024 × 500) go in `android/store/`.
-- **Play Console reminders for the user:** contains ads (yes), advertising ID use, data safety for the ads SDK, a privacy policy that mentions AdMob, the content rating, the target audience, and for a new personal developer account a closed test with 12 testers for 14 days before production. Once live: link the app in AdMob and publish `app-ads.txt`.
+**Wrapper**
+- WebView app, `minSdk` 26, target and compile SDK at Play's current requirement (36 in 2026).
+- Serve the page through androidx.webkit `WebViewAssetLoader` at `https://appassets.androidplatform.net/assets/index.html`. Never change that origin after release, or users lose their saved data (`localStorage`).
+- If the page changes its viewport meta tag (e.g. for tablets), the WebView needs `setUseWideViewPort(true)`, or it ignores the tag.
 
-## Creating a repo for a new app
+**Package name**
+- This user's Play Console apps use `com.devotg.<appname>` (lower case, no separators, e.g. `com.devotg.electronicstutor`).
+- Set it in `applicationId` and `namespace`, and put the Java sources in the matching folder (`app/src/main/java/com/devotg/<appname>/`, with the matching `package` line).
+- It must match the app in Play Console, and it's permanent after the first accepted upload: ask the user to confirm it before the first upload.
+- If Play rejects an upload with "needs to have the package name X", change all three to X and rebuild with the same version and versionCode.
+- The AdMob IDs don't depend on it. Record it in the app's skill.
 
-Every new app (game or not) starts from the template in this plugin, `templates/new-app/`, so its repo has the same layout and its skill the same sections from day one. In a session the plugin's files are under `~/.claude/plugins/cache/jl-skills/mobile-app-dev/<version>/`; otherwise clone `JohnathonLeong/claude-skills`.
+**Assets script** (`tools/android-assets.js`): copies `index.html` into `app/src/main/assets/`, and in that copy:
+- switches web fonts to bundled woff2 files (works offline);
+- turns off the desktop phone frame;
+- sets `--ad:0px` and hides the web ad placeholder (the app draws a real banner below the WebView);
+- adds any app-only UI, such as a Privacy settings button.
 
-1. **Agree the names** with the user: the app name, the repo name (spaces become dashes), the skill slug (lower case with dashes, e.g. `electronics-tutor`) and the Android package name (`com.devotg.<appname>`, lower case, no separators).
-2. **Create the repo:** call `offer_new_repository` with the repo name. The user creates it in the form that appears (private unless they choose public), then names it in their next message. Don't create it any other way.
-3. **Attach it:** call `add_repo` with access `push`, clone it into `/home/user/<repo>`, then call `register_repo_root`.
+**Ads**
+- AdMob anchored adaptive banner in a view below the WebView, never over the page.
+- Google's UMP consent form runs first; ads load only once it allows. Where the rules require it, a Privacy settings button reopens the form (JS bridge).
+- Debug builds use Google's sample banner unit (`ca-app-pub-3940256099942544/9214589741`); only release builds use the user's real unit. Warn the user never to tap their own real ads.
+- Ask whether the Play audience includes under-13s; if so, set the child-directed flag.
+
+**Signing:** release bundles are built unsigned; the user signs them before uploading. Keep signing files, and anything about them, out of the repo, the skills and commit messages.
+
+**Android SDK in cloud sessions**
+- It downloads from `dl.google.com`, which the default network blocks: propose a personal environment named after the repo that allows it (create_environment). The app's skill names the environment.
+- Once a build works, save the SDK install as that environment's setup script (update_environment), tested first into a scratch SDK folder: download the command-line tools from `dl.google.com`, `sdkmanager` the platform and build-tools into `/opt/android-sdk`, and write `sdk.dir` into each `*/android/local.properties`.
+- A session started on another environment can `switch_environment` (network only) to the app's one: that allows `dl.google.com` but doesn't run the setup script. Install by hand: the newest `commandlinetools-linux-*_latest.zip` named in `https://dl.google.com/android/repository/repository2-3.xml` into `/opt/android-sdk/cmdline-tools/latest`, accept the licences, `sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"`, and write `sdk.dir=/opt/android-sdk` into `android/local.properties`.
+
+**Launcher icon** (from the user's 512 × 512 store icon, with `tools/launcher-icon.py` and Pillow)
+- Scale the artwork so its farthest drawn pixel from the centre sits inside the 66 dp safe circle of the 108 dp foreground, on the icon's own background colour: round and squircle masks never clip it.
+- Also make a white monochrome layer (alpha from distance to the background colour) for themed icons.
+- Write PNGs for mdpi to xxxhdpi into `res/drawable-*dpi/`. Check by previewing the foreground under a circle mask and a rounded-square mask.
+
+**Store screenshots** (with `tools/store-shots.js`, from the Android assets page, all `isMobile: true`, 9:16 portrait)
+- Phone: 405 × 720 at scale 8/3 → 1080 × 1920, in `android/store/screenshots/phone/`.
+- 7" tablet: 608 × 1080 at scale 2 → 1216 × 2160, in `tablet-7/`.
+- 10" tablet: 810 × 1440 at scale 2 → 1620 × 2880, in `tablet-10/`.
+- The app's strongest screens first.
+- Play accepts phone shots in the tablet slots, but advise against it: Google wants tablet shots to show the app on a tablet, and phone-shaped ones there can cost featuring on large screens.
+
+**Deliver**
+- `release/<Name>-<version>.aab` for Play, and `release/<Name>-<version>-test-ads.apk` for the user's phone. Remove older builds that were never uploaded.
+- Store icon (512 × 512) and feature graphic (1024 × 500) go in `android/store/`.
+
+**Play Console reminders for the user**
+- Contains ads (yes), advertising ID use, data safety for the ads SDK, a privacy policy that mentions AdMob, content rating, target audience.
+- A new personal developer account needs a closed test with 12 testers for 14 days before production.
+- Once live: link the app in AdMob, and publish `app-ads.txt`.
+
+## 8. New app repo
+
+Every new app (game or not) starts from this plugin's template, `templates/new-app/`, so every repo has the same layout and every app skill the same sections. In a session the plugin's files are under `~/.claude/plugins/cache/jl-skills/mobile-app-dev/<version>/`; otherwise clone `JohnathonLeong/claude-skills`.
+
+1. **Agree the names** with the user: app name, repo name (spaces become dashes), skill slug (lower case with dashes, e.g. `electronics-tutor`) and package name (section 7).
+2. **Create the repo:** call `offer_new_repository` with the repo name. The user creates it in the form (private unless they choose public), then names it in their next message. Don't create it any other way.
+3. **Attach it:** `add_repo` with access `push`, clone it into `/home/user/<repo>`, then `register_repo_root`.
 4. **Copy the template** into the clone:
-   - `README.md` and `CHANGELOG.md` as they are.
-   - `dot-claude/settings.json` → `.claude/settings.json` (enables this plugin, so every later session on the repo loads these skills).
+   - `README.md`, `CHANGELOG.md` → as they are.
+   - `dot-claude/settings.json` → `.claude/settings.json` (enables this plugin for every later session on the repo).
    - `dot-claude/skills/APP-SLUG/SKILL.md` → `.claude/skills/<skill-slug>/SKILL.md`.
    - `gitignore` → `.gitignore`.
-   - The template stores `dot-claude` and `gitignore` without their dots so that they don't act on this plugin's own repo: a `.claude/skills` folder there would load the half-filled outline as a skill.
-5. **Fill the placeholders:** replace every `{{...}}` with the agreed values, or with "not yet" where nothing is known. Check with `grep -rn '{{' .` that none are left. Keep the skill's sections and their order; leave its tracking list empty.
-6. **Build the app** (`index.html`) and publish its artifact, then put the artifact link and slug in the skill.
+   - (Stored without the dots so they don't act on this plugin's own repo, where a `.claude/skills` folder would load the half-filled outline as a skill.)
+5. **Fill the placeholders:** every `{{...}}` with the agreed values, or "not yet". Check with `grep -rn '{{' .` that none are left. Keep the skill's sections and order; leave its tracking list empty.
+6. **Build the app** (`index.html`), publish its artifact, and put the artifact link and slug in the skill.
 7. **First push:** `git checkout -b main && git add -A && git commit && git push -u origin main`.
 
-## Tracking list
+## 9. Tracking list
 
-**Every app's skill keeps one tracking list** (the template has it), because chat history doesn't carry over between sessions. This skill keeps one too, for framework items. A tracking list has this layout:
-1. **Summary** first: one line with the number of open items in each category. Update it whenever an item is added or removed.
-2. **Categories**, each with its items, or "None.":
-   - **Outstanding bugs:** known bugs that must be fixed in the next release. When fixed, remove the item and note the fix in `CHANGELOG.md` under "Unreleased".
-   - **Development ideas:** ideas the user has deferred. Don't build them until the user picks one up.
-   - **Open questions:** questions the user hasn't answered yet. When the user decides one, record the outcome where it belongs (a rule in the skill, a bug, or a development idea) and remove it.
-3. **Numbering:** one sequence across the whole list (#1, #2, …), kept when items move between categories. The user may refer to items by short names, such as "PS#3" for item 3 of the project skill's list, or "GS#2" for item 2 of this skill's list.
+Every app's skill keeps one tracking list (the template has it), because chat history doesn't carry over between sessions. This skill keeps one for framework items.
 
-Rules:
-- **Add an item** whenever a bug is found and left for later, the user puts off an idea, or a question goes unanswered.
-- **Mention items** to the user when they're relevant to the current task. At the start of a session, mention the list if the user asks what's next.
-- **Remove an item** once it's decided or done, and record the outcome where it belongs in the skill.
-- **Commit** list changes with the session's other work, so they're never lost when the session ends.
-- **Where items go:** items about one app go in that app's skill. Items about the framework or all apps go in the list below, in this skill, committed to `JohnathonLeong/claude-skills`.
+**Layout**
+1. **Summary:** one line with the number of open items per category. Update it whenever an item is added or removed.
+2. **Categories,** each with its items or "None.":
+   - **Outstanding bugs:** must be fixed in the next release. When fixed, remove it and note the fix in `CHANGELOG.md` under "Unreleased".
+   - **Development ideas:** deferred by the user. Don't build until the user picks one up.
+   - **Open questions:** not yet answered by the user.
+3. **Numbering:** one sequence across the list (#1, #2, …), kept when an item changes category. The user may say "PS#3" (item 3 of the project skill's list) or "GS#2" (item 2 of this skill's list).
+
+**Rules**
+- **Add** an item when a bug is left for later, the user defers an idea, or a question goes unanswered.
+- **Mention** items when they're relevant to the current task, and at the start of a session if the user asks what's next.
+- **Remove** an item once it's decided or done, and record the outcome where it belongs (a rule in the skill, a bug, or a development idea).
+- **Commit** list changes with the session's other work, so they're never lost.
+- **Where:** items about one app go in its skill; items about the framework or all apps go in the list below (committed to `JohnathonLeong/claude-skills`).
 
 ### Framework tracking list
 
 **Summary:** 0 open items: 0 outstanding bugs, 0 development ideas, 0 open questions.
 
-**Outstanding bugs:** None.
+- **Outstanding bugs:** None.
+- **Development ideas:** None.
+- **Open questions:** None.
 
-**Development ideas:** None.
+## 10. Improving this skill
 
-**Open questions:** None.
-
-## Improving this skill
-
-This skill lives in the `JohnathonLeong/claude-skills` marketplace repo, under `plugins/mobile-app-dev/`. When a lesson from one app applies to all apps, edit it there, bump `version` in `plugin.json`, and push. App repos pick up the new version through `claude plugin update`, or the next time a session installs the plugin.
+It lives in `JohnathonLeong/claude-skills`, under `plugins/mobile-app-dev/`. When a lesson from one app applies to all apps, edit it there, bump `version` in `plugin.json`, and push. App repos get the new version through `claude plugin update`, or the next time a session installs the plugin.
