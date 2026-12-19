@@ -188,13 +188,16 @@ Every skill keeps its outstanding items in a file named **`Tracking-List.md`** i
 - A skill's folder holds only `SKILL.md` and `Tracking-List.md` unless the user asks for more.
 
 **Layout**
-1. **Summary** at the top: a table with the number of open items per category and the total, and the date last updated. Update it whenever an item is added or removed.
+1. **Summary** (section 1) at the top: a table with the number of open items per category and the total, and the date last updated. Update it whenever an item is added or removed.
 2. **Categories,** each a table (#, item, details, date logged) or "None.":
    - **Bugs:** must be fixed in the next release. When fixed, remove it and note the fix in `CHANGELOG.md` under "Unreleased".
    - **Future Dev:** ideas deferred by the user. Don't build until the user picks one up.
    - **Open Questions:** waiting for the user's answer.
    - Add another category only if the user asks for one.
-3. **Numbering:** one sequence across the file (#1, #2, …), kept when an item changes category and never reused. The user may say "PS#3" (item 3 of the app's list) or "GS#2" (item 2 of this skill's list).
+3. **Numbering:** sections are numbered 1. Summary, 2. Bugs, 3. Future Dev, 4. Open Questions, and items by section: the first bug is #2.1, the second Future Dev item #3.2. The user may say "PS#2.1" (the app's list) or "GS#3.1" (this skill's list).
+   - A new item takes the next number after the highest in its section.
+   - Numbers are never reused or shifted when an item is removed, so references stay valid (gaps are fine).
+   - An item that moves to another section gets that section's next number; say the old and new numbers in the reply.
 
 **Rules**
 - **Read** the list at the start of a task, and mention items when they're relevant or the user asks what's next.
