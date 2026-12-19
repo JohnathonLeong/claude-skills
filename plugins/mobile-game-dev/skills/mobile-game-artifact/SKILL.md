@@ -39,27 +39,28 @@ Every project (each game, and this plugin) carries a release version. The user a
 - **Android versionCode** (an integer, separate from the name): +1 for every bundle meant for upload, because Play refuses a code it has seen, even from an upload that was never released. A bundle that was never uploaded doesn't use up a code: rebuild with the same code instead.
 - Before the first upload, the first release is 1.0.0 / versionCode 1, whatever earlier test builds were labelled.
 
+**Hotfix for a released version** (standard practice: Semantic Versioning plus a hotfix branch):
+1. Branch from the release's tag: `git checkout -b hotfix/X.Y.Z+1 vX.Y.Z`.
+2. Fix only the bug. Leave unreleased work on `main` out of it.
+3. Bump the PATCH version (for example 1.0.0 → 1.0.1), raise the Android versionCode, and add a CHANGELOG entry.
+4. Test, then check that users' saved data from the old version still loads (`localStorage` keys and their format).
+5. Build and release it, and tag the release commit `vX.Y.Z+1`.
+6. Merge the hotfix branch back into `main`, so the fix isn't lost in the next release.
+7. If a Play staged rollout of the bad version is still running, halt it in Play Console.
+
 **This plugin:** bump `version` in `plugin.json` by the same rules whenever a skill changes.
 
 ## Layout rules
 
 - **Reference phone:** Samsung Galaxy S25 Ultra, **412 × 915 CSS px**, portrait.
 - **App shell:** a flex column of header, content (takes the leftover space) and a dark control deck at the bottom. Make tap targets at least 44 px, and use `100dvh` with `env(safe-area-inset-bottom)`.
-- **Ad strip:** reserve a fixed bottom strip, `--ad: 60px` plus the safe-area inset, holding `<div id="ad-slot">` sized for a 320 × 50 banner. Nothing in the game may draw over it, and sheets and pop-ups stop above it. Real Google ads can't load inside an artifact because of its CSP, so this is a placeholder only. Real ads come from AdMob in an Android WebView wrapper, or AdSense when the page is self-hosted.
+- **Tablets:** check the Android app at 7" and 10" tablet sizes as well as phones (Playwright with `isMobile: true`). How the app uses the extra space is decided per app. If the page changes its viewport meta tag, the WebView needs `setUseWideViewPort(true)` or it ignores the tag.
+- **Ad strip:** reserve a fixed bottom strip, `--ad: 60px` plus the safe-area inset, holding `<div id="ad-slot">` sized for a 320 × 50 banner. Nothing in the app may draw over it, and sheets and pop-ups stop above it. Real Google ads can't load inside an artifact because of its CSP, so this is a placeholder only. Real ads come from AdMob in an Android WebView wrapper, or AdSense when the page is self-hosted.
 - **Phone-frame preview** for testing in the side panel or on a desktop:
   - `@media (min-width:460px)` turns the app into a `.phone` box of exactly 412 × 915, centred with `transform: translate(-50%,-50%) scale(var(--k))`.
   - JS sets `--k = min(1, (innerWidth-24)/412, (innerHeight-60)/915)` and updates it on resize.
   - Show a caption under it such as "Phone preview · Galaxy S25 Ultra · 412 × 915 at 80%".
   - Put the ad strip inside the frame, absolutely positioned at its bottom, so the preview matches the phone exactly.
-- **Screen flow:** a title screen ("Tap to start"), then a home screen with an overall progress bar and chapter cards, then the game. Tapping the header title returns to the home screen.
-- **Horizontal trays:** add ‹ › scroll buttons that disable at the ends, map the mouse wheel to sideways scrolling, and use scroll-snap.
-- **Drag and drop with pointer events:**
-  - A ghost element follows the pointer and the drop target highlights.
-  - A drag starts only after moving about 8 px, so taps still work.
-  - On touch, trays use `touch-action: pan-x`, so a sideways swipe scrolls and an upward drag picks an item up.
-  - Dropping on an occupied target swaps the two items, or sends the old item back when it came from the tray.
-- **Tablets (Android app):** keep the phone layout and scale it up, rather than designing a second layout. Lock the app to portrait. In the Android build only, the assets script adds a viewport script to `<head>`: when the WebView is 560 dp wide or more (7" and 10" tablets), it sets `<meta name="viewport" content="width=w, initial-scale=k, minimum-scale=k, maximum-scale=k, user-scalable=no">`, where w keeps the page about 760 CSS px tall (never under 412) and k = WebView width / w. It recomputes on resize (split screen), working out the WebView width as `innerWidth * k`. Raise the shell's column cap (for example `max-width:560px`) so the layout fills that width. The WebView needs `setUseWideViewPort(true)`, `setLoadWithOverviewMode(false)` and `setSupportZoom(false)`, or it ignores the tag. Phones keep `width=device-width`. On the web, wide windows keep the phone-frame preview. Electronics Tutor's `tools/android-assets.js` is the working example.
-- **Questions:** tapping an option only selects it. A **Submit** button checks the answer and only then reveals the result.
 
 ## Editing safely
 
@@ -98,24 +99,21 @@ Chromium and Playwright are pre-installed: `require('playwright')`, `chromium.la
 
 ## Android packaging (Google Play)
 
-Electronics Tutor's `android/` folder is the working example; copy it for a new game.
+Electronics Tutor's `android/` folder is a working example. Take only the parts below, which suit any WebView app; settings such as text zoom, pinch zoom, orientation, link handling and tablet behaviour are decided per app.
 
-- **Wrapper:** a WebView app with `minSdk` 26 and target/compile SDK at Play's current requirement (36 in 2026). Serve the game through androidx.webkit `WebViewAssetLoader` at `https://appassets.androidplatform.net/assets/index.html`. Never change that origin after release, or players lose their saved progress (`localStorage`).
-- **Package name (must match Play Console):** Play only accepts a bundle whose package name matches the app created in Play Console, and it's permanent after the first accepted upload. This user's Play Console apps use `com.devotg.<appname>` (lower case, no separators, e.g. `com.devotg.electronicstutor`). For a new game, use that pattern for `applicationId` and `namespace`, and put the Java sources under the matching folder (`app/src/main/java/com/devotg/<appname>/`, with the matching `package` line). Before the first upload, ask the user to confirm the package name shown in Play Console. If Play rejects an upload with "needs to have the package name X", change all three to X and rebuild with the same version and versionCode: a rejected upload doesn't use up a code. The AdMob IDs don't depend on the package name. Record the package name in the game's skill.
+- **Wrapper:** a WebView app with `minSdk` 26 and target/compile SDK at Play's current requirement (36 in 2026). Serve the page through androidx.webkit `WebViewAssetLoader` at `https://appassets.androidplatform.net/assets/index.html`. Never change that origin after release, or users lose their saved data (`localStorage`).
+- **Package name (must match Play Console):** Play only accepts a bundle whose package name matches the app created in Play Console, and it's permanent after the first accepted upload. This user's Play Console apps use `com.devotg.<appname>` (lower case, no separators, e.g. `com.devotg.electronicstutor`). For a new app, use that pattern for `applicationId` and `namespace`, and put the Java sources under the matching folder (`app/src/main/java/com/devotg/<appname>/`, with the matching `package` line). Before the first upload, ask the user to confirm the package name shown in Play Console. If Play rejects an upload with "needs to have the package name X", change all three to X and rebuild with the same version and versionCode: a rejected upload doesn't use up a code. The AdMob IDs don't depend on the package name. Record the package name in the app's skill.
 - **Assets script** (`tools/android-assets.js`): copies `index.html` into `app/src/main/assets/`, switches web fonts to bundled woff2 files (works offline), turns off the desktop phone frame, sets `--ad:0px` and hides the web ad placeholder (the app draws a real banner below the WebView), and adds any app-only UI such as a Privacy settings button.
-- **Ads:** AdMob anchored adaptive banner in a view below the WebView, never over the game. Google's UMP consent form runs first, and ads load only once it allows; where the rules require it, offer a Privacy settings button that reopens the form (JS bridge). Debug builds use Google's sample banner unit (`ca-app-pub-3940256099942544/9214589741`); only release builds use the user's real unit. Warn the user never to tap their own real ads. Ask whether the Play audience includes under-13s, and set the child-directed flag if so.
+- **Ads:** AdMob anchored adaptive banner in a view below the WebView, never over the page. Google's UMP consent form runs first, and ads load only once it allows; where the rules require it, offer a Privacy settings button that reopens the form (JS bridge). Debug builds use Google's sample banner unit (`ca-app-pub-3940256099942544/9214589741`); only release builds use the user's real unit. Warn the user never to tap their own real ads. Ask whether the Play audience includes under-13s, and set the child-directed flag if so.
 - **Signing:** release bundles are built unsigned; the user signs them before uploading to Play. Keep signing files, and anything about them, out of the repo, the skills and commit messages.
-- **Save the SDK install as the environment's setup script** (update_environment) once a build has worked, so later sessions get the Android SDK without redoing it: download the command-line tools from `dl.google.com`, `sdkmanager` the platform and build-tools into `/opt/android-sdk`, and write `sdk.dir` into each `*/android/local.properties`. Test it first into a scratch SDK folder and build with that. The game's skill names the environment.
-- **Restoring a past release:** check out its tag and rebuild; the user signs the bundle. A fix shipped from an old state still needs a new, higher versionCode and a new version name.
-- **Building in a cloud session:** the Android SDK downloads from `dl.google.com`, which the default network blocks. Propose a personal environment named after the repo that allows it (create_environment). If the session started on another environment, `switch_environment` (network only) to the game's environment allows `dl.google.com` but doesn't run its setup script. Install the SDK by hand: download the newest `commandlinetools-linux-*_latest.zip` named in `https://dl.google.com/android/repository/repository2-3.xml` into `/opt/android-sdk/cmdline-tools/latest`, accept the licences, run `sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"`, and write `sdk.dir=/opt/android-sdk` into `android/local.properties`.
+- **Save the SDK install as the environment's setup script** (update_environment) once a build has worked, so later sessions get the Android SDK without redoing it: download the command-line tools from `dl.google.com`, `sdkmanager` the platform and build-tools into `/opt/android-sdk`, and write `sdk.dir` into each `*/android/local.properties`. Test it first into a scratch SDK folder and build with that. The app's skill names the environment.
+- **Building in a cloud session:** the Android SDK downloads from `dl.google.com`, which the default network blocks. Propose a personal environment named after the repo that allows it (create_environment). If the session started on another environment, `switch_environment` (network only) to the app's environment allows `dl.google.com` but doesn't run its setup script. Install the SDK by hand: download the newest `commandlinetools-linux-*_latest.zip` named in `https://dl.google.com/android/repository/repository2-3.xml` into `/opt/android-sdk/cmdline-tools/latest`, accept the licences, run `sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"`, and write `sdk.dir=/opt/android-sdk` into `android/local.properties`.
 - **Launcher icon from the store icon:** when the user supplies a 512 × 512 store icon, make the adaptive-icon layers from it with a script (Electronics Tutor's `tools/launcher-icon.py`, Pillow). Scale the artwork so its farthest drawn pixel from the centre sits inside the 66 dp safe circle of the 108 dp foreground, on the icon's own background colour, so round and squircle masks never clip it. Also make a white monochrome layer (alpha from distance to the background colour) for themed icons. Write PNGs for mdpi to xxxhdpi into `res/drawable-*dpi/`. Check by previewing the foreground under a circle mask and a rounded-square mask.
-- **Store screenshots:** script them from the Android assets page (Electronics Tutor's `tools/store-shots.js`) into `android/store/screenshots/phone/`, `tablet-7/` and `tablet-10/`. Use 9:16 portrait: phone 405 × 720 at scale 8/3 (1080 × 1920), 7" 608 × 1080 at scale 2 (1216 × 2160), 10" 810 × 1440 at scale 2 (1620 × 2880), all with `isMobile: true`. Show the strongest screens first (title, home, a solved build, a failure with its explanation, special features). Play accepts phone shots in the tablet slots, but advise against it: Google wants tablet shots to show the app on a tablet, and phone-shaped ones there can cost featuring on large screens.
+- **Store screenshots:** script them from the Android assets page (Electronics Tutor's `tools/store-shots.js`) into `android/store/screenshots/phone/`, `tablet-7/` and `tablet-10/`. Use 9:16 portrait: phone 405 × 720 at scale 8/3 (1080 × 1920), 7" 608 × 1080 at scale 2 (1216 × 2160), 10" 810 × 1440 at scale 2 (1620 × 2880), all with `isMobile: true`. Show the app's strongest screens first. Play accepts phone shots in the tablet slots, but advise against it: Google wants tablet shots to show the app on a tablet, and phone-shaped ones there can cost featuring on large screens.
 - **Deliver:** `release/<Name>-<version>.aab` for Play and `release/<Name>-<version>-test-ads.apk` for the user's phone, removing older builds that were never uploaded. The store icon (512 × 512) and feature graphic (1024 × 500) go in `android/store/`.
 - **Play Console reminders for the user:** contains ads (yes), advertising ID use, data safety for the ads SDK, a privacy policy that mentions AdMob, the content rating, the target audience, and for a new personal developer account a closed test with 12 testers for 14 days before production. Once live: link the app in AdMob and publish `app-ads.txt`.
 
 ## Creating a repo for a new app
-
-There's no starter app shell (decided 2026-12-19): every app is different, so each `index.html` is built for its own needs, following the layout rules above.
 
 Every new app (game or not) starts from the template in this plugin, `templates/new-app/`, so its repo has the same layout and its skill the same sections from day one. In a session the plugin's files are under `~/.claude/plugins/cache/jl-skills/mobile-game-dev/<version>/`; otherwise clone `JohnathonLeong/claude-skills`.
 
@@ -152,8 +150,6 @@ For **To discuss further:**
 
 | # | Topic | Context | Raised |
 |---|---|---|---|
-| 3 | Android wrapper template | The `android/` folder and `tools/android-assets.js` from Electronics Tutor could become a reusable template in this plugin (package name, AdMob IDs and app name as settings). Not decided. | 2026-12-15 |
-| 4 | Rollback and hotfix procedure | Offered as a written procedure (branch from an old tag, fix, release as a higher version, merge back, check saved-progress compatibility, halt a Play rollout). The user said "not for now". | 2026-12-15 |
 
 ## Improving this skill
 
