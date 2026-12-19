@@ -113,38 +113,41 @@ Electronics Tutor's `android/` folder is the working example; copy it for a new 
 - **Deliver:** `release/<Name>-<version>.aab` for Play and `release/<Name>-<version>-test-ads.apk` for the user's phone, removing older builds that were never uploaded. The store icon (512 × 512) and feature graphic (1024 × 500) go in `android/store/`.
 - **Play Console reminders for the user:** contains ads (yes), advertising ID use, data safety for the ads SDK, a privacy policy that mentions AdMob, the content rating, the target audience, and for a new personal developer account a closed test with 12 testers for 14 days before production. Once live: link the app in AdMob and publish `app-ads.txt`.
 
-## Creating a GitHub repo for the user
+## Creating a repo for a new app
 
-`gh` may report an invalid token, but `api.github.com` calls through the session proxy are authenticated.
+Every new app (game or not) starts from the template in this plugin, `templates/new-app/`, so its repo has the same layout and its skill the same sections from day one. In a session the plugin's files are under `~/.claude/plugins/cache/jl-skills/mobile-game-dev/<version>/`; otherwise clone `JohnathonLeong/claude-skills`.
 
-1. **Create the repo:** `curl -s -X POST https://api.github.com/user/repos -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" -d '{"name":"Name-With-Dashes","private":true}'`. Spaces in the name become dashes. Default to private and tell the user.
-2. **Attach it:** call `add_repo` with access `push`, clone it into `/home/user/<repo>`, then call `register_repo_root`.
-3. **Enable this plugin in the new repo**, so every future session on it loads these skills. Add `.claude/settings.json`:
-   ```json
-   {
-     "extraKnownMarketplaces": {
-       "jl-skills": { "source": { "source": "github", "repo": "JohnathonLeong/claude-skills" } }
-     },
-     "enabledPlugins": { "mobile-game-dev@jl-skills": true }
-   }
-   ```
-4. **Add a game-specific skill** at `.claude/skills/<game-name>/SKILL.md`. It should hold the artifact slug and link, the repo, the game's own rules, its content plan, a code map and its check tools. It should name this skill (`mobile-game-dev:mobile-game-artifact`) as its base, and end with an empty **To discuss further** table (#, Topic, Context, Raised). See `JohnathonLeong/Electronics-Sim-Tutor` for an example.
-5. **First push:** add the files and a short README, then `git checkout -b main && git commit && git push -u origin main`.
+1. **Agree the names** with the user: the app name, the repo name (spaces become dashes), the skill slug (lower case with dashes, e.g. `electronics-tutor`) and the Android package name (`com.devotg.<appname>`, lower case, no separators).
+2. **Create the repo:** call `offer_new_repository` with the repo name. The user creates it in the form that appears (private unless they choose public), then names it in their next message. Don't create it any other way.
+3. **Attach it:** call `add_repo` with access `push`, clone it into `/home/user/<repo>`, then call `register_repo_root`.
+4. **Copy the template** into the clone:
+   - `README.md`, `CHANGELOG.md` and `.claude/settings.json` (enables this plugin, so every later session on the repo loads these skills).
+   - `gitignore` → `.gitignore` (it's stored without the dot so it doesn't act on this plugin's repo).
+   - `.claude/skills/APP-SLUG/SKILL.md` → `.claude/skills/<skill-slug>/SKILL.md`.
+5. **Fill the placeholders:** replace every `{{...}}` with the agreed values, or with "not yet" where nothing is known. Check with `grep -rn '{{' .` that none are left. Keep the skill's sections and their order; leave its Outstanding bugs, Development ideas and To discuss further tables empty.
+6. **Build the app** (`index.html`) and publish its artifact, then put the artifact link and slug in the skill.
+7. **First push:** `git checkout -b main && git add -A && git commit && git push -u origin main`.
 
 ## To discuss further
 
-**Every game's skill keeps its own "To discuss further" section,** as a table with the columns #, Topic, Context and Raised (date). The list carries open questions from one session to the next, because chat history doesn't carry over.
-- **Add an item** whenever the user leaves a question unanswered, or an idea is offered and put off.
+**Every app's skill keeps three lists** (the template has them), because chat history doesn't carry over between sessions:
+- **Outstanding bugs** (#, Bug, Details, Logged): known bugs that must be fixed in the next release. When fixed, remove the row and note the fix in `CHANGELOG.md` under "Unreleased".
+- **Development ideas** (#, Idea, Details, Logged): ideas the user has deferred. Don't build them until the user picks one up.
+- **To discuss further** (#, Topic, Context, Raised): open questions. When the user decides one, record the outcome where it belongs (a rule in the skill, a bug, or a development idea) and remove it from this list.
+
+The user may refer to the lists by short names, such as "PS#3" for item 3 of the project skill's list, or "GS#2" for item 2 of the generic skill's list below.
+
+For **To discuss further:**
+- **Add an item** whenever the user leaves a question unanswered. An idea the user puts off goes in Development ideas instead.
 - **Mention items** to the user when they're relevant to the current task. At the start of a session, mention the list if the user asks what's next.
 - **Remove an item** once it's decided or done, and record the outcome where it belongs in the skill.
 - **Commit** list changes with the session's other work, so they're never lost when the session ends.
-- **Where items go:** items about one game go in that game's skill. Items about the framework or all games go in the list below, in this skill, committed to `JohnathonLeong/claude-skills`.
+- **Where items go:** items about one app go in that app's skill. Items about the framework or all apps go in the list below, in this skill, committed to `JohnathonLeong/claude-skills`.
 
 ### Framework items
 
 | # | Topic | Context | Raised |
 |---|---|---|---|
-| 1 | Template repo for new games | A GitHub template repo with `.claude/settings.json`, a README and a game-skill outline would let a new game start ready-made. The setup script already installs this plugin in every session, so a template is optional. Not decided. | 2026-12-15 |
 | 2 | Starter game shell | The phone shell (title screen, home screen with progress bars, phone-frame preview, ad strip, tray, drag and drop, Submit flow) could be pulled out of Electronics Tutor into a reusable starter `index.html` in this plugin. Not decided. | 2026-12-15 |
 | 3 | Android wrapper template | The `android/` folder and `tools/android-assets.js` from Electronics Tutor could become a reusable template in this plugin (package name, AdMob IDs and app name as settings). Not decided. | 2026-12-15 |
 | 4 | Rollback and hotfix procedure | Offered as a written procedure (branch from an old tag, fix, release as a higher version, merge back, check saved-progress compatibility, halt a Play rollout). The user said "not for now". | 2026-12-15 |

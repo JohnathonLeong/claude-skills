@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+*.log
+.gradle/
+build/
+local.properties
+keystore.properties
+*.jks
+*.keystore
+release/
