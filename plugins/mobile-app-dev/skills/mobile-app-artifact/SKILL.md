@@ -15,7 +15,7 @@ Generic workflow for a single-file HTML app (game or not): tested in the claude.
 - **Original work only:** no recreations of existing games or titles.
 - **Ad banner:** when starting a new app, remind the user to decide whether it has an ad banner (section 3). They can change it at any time during development.
 - **Versions:** tell the user the version and what changed whenever it moves (section 2).
-- **Tracking list:** keep one per skill (section 9).
+- **Tracking list:** keep one per skill, in `Tracking-List.md` (section 9).
 
 ## 2. Versioning
 
@@ -173,7 +173,7 @@ Every new app (game or not) starts from this plugin's template, `templates/new-a
 4. **Copy the template** into the clone:
    - `README.md`, `CHANGELOG.md` → as they are.
    - `dot-claude/settings.json` → `.claude/settings.json` (enables this plugin for every later session on the repo).
-   - `dot-claude/skills/APP-SLUG/SKILL.md` → `.claude/skills/<skill-slug>/SKILL.md`.
+   - `dot-claude/skills/APP-SLUG/SKILL.md` and `Tracking-List.md` → `.claude/skills/<skill-slug>/`.
    - `gitignore` → `.gitignore`.
    - (Stored without the dots so they don't act on this plugin's own repo, where a `.claude/skills` folder would load the half-filled outline as a skill.)
 5. **Fill the placeholders:** every `{{...}}` with the agreed values, or "not yet". Check with `grep -rn '{{' .` that none are left. Keep the skill's sections and order; leave its tracking list empty.
@@ -182,30 +182,25 @@ Every new app (game or not) starts from this plugin's template, `templates/new-a
 
 ## 9. Tracking list
 
-Every app's skill keeps one tracking list (the template has it), because chat history doesn't carry over between sessions. This skill keeps one for framework items.
+Every skill keeps its outstanding items in a file named **`Tracking-List.md`** in the skill's own folder, next to `SKILL.md`, because chat history doesn't carry over between sessions.
+- **App skills:** `.claude/skills/<skill-slug>/Tracking-List.md` (the template has it).
+- **This skill:** `Tracking-List.md` next to this file, for items about the framework or all apps (committed to `JohnathonLeong/claude-skills`).
+- A skill's folder holds only `SKILL.md` and `Tracking-List.md` unless the user asks for more.
 
 **Layout**
-1. **Summary:** one line with the number of open items per category. Update it whenever an item is added or removed.
-2. **Categories,** each with its items or "None.":
-   - **Outstanding bugs:** must be fixed in the next release. When fixed, remove it and note the fix in `CHANGELOG.md` under "Unreleased".
-   - **Development ideas:** deferred by the user. Don't build until the user picks one up.
-   - **Open questions:** not yet answered by the user.
-3. **Numbering:** one sequence across the list (#1, #2, …), kept when an item changes category. The user may say "PS#3" (item 3 of the project skill's list) or "GS#2" (item 2 of this skill's list).
+1. **Summary** at the top: a table with the number of open items per category and the total, and the date last updated. Update it whenever an item is added or removed.
+2. **Categories,** each a table (#, item, details, date logged) or "None.":
+   - **Bugs:** must be fixed in the next release. When fixed, remove it and note the fix in `CHANGELOG.md` under "Unreleased".
+   - **Future Dev:** ideas deferred by the user. Don't build until the user picks one up.
+   - **Open Questions:** waiting for the user's answer.
+   - Add another category only if the user asks for one.
+3. **Numbering:** one sequence across the file (#1, #2, …), kept when an item changes category and never reused. The user may say "PS#3" (item 3 of the app's list) or "GS#2" (item 2 of this skill's list).
 
 **Rules**
+- **Read** the list at the start of a task, and mention items when they're relevant or the user asks what's next.
 - **Add** an item when a bug is left for later, the user defers an idea, or a question goes unanswered.
-- **Mention** items when they're relevant to the current task, and at the start of a session if the user asks what's next.
-- **Remove** an item once it's decided or done, and record the outcome where it belongs (a rule in the skill, a bug, or a development idea).
+- **Remove** an item once it's decided or done, and record the outcome where it belongs (a rule in the skill, a fix in the changelog, or a new item).
 - **Commit** list changes with the session's other work, so they're never lost.
-- **Where:** items about one app go in its skill; items about the framework or all apps go in the list below (committed to `JohnathonLeong/claude-skills`).
-
-### Framework tracking list
-
-**Summary:** 0 open items: 0 outstanding bugs, 0 development ideas, 0 open questions.
-
-- **Outstanding bugs:** None.
-- **Development ideas:** None.
-- **Open questions:** None.
 
 ## 10. Improving this skill
 

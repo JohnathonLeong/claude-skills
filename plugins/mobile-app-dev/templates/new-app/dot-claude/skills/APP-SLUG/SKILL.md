@@ -57,16 +57,4 @@ Follows the generic skill's **Versioning** rules.
 
 ## Tracking list
 
-**Summary:** 0 open items: 0 outstanding bugs, 0 development ideas, 0 open questions. Update this line whenever an item is added or removed. The rules are in the generic skill's **Tracking list** section.
-
-### Outstanding bugs (fix in the next release)
-
-None.
-
-### Development ideas (deferred until the user picks one up)
-
-None.
-
-### Open questions
-
-None.
+Outstanding items (Bugs, Future Dev, Open Questions) are kept in `Tracking-List.md`, next to this file. Read it at the start of a task, and update it as the generic skill's **Tracking list** section says.

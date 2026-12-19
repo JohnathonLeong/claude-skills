@@ -39,8 +39,8 @@ To add it by hand instead, run:
 ```
 .claude-plugin/marketplace.json        marketplace catalogue
 plugins/<plugin>/.claude-plugin/plugin.json
-plugins/<plugin>/skills/<skill>/SKILL.md
-plugins/mobile-app-dev/templates/new-app/   starting files for a new app repo (README, CHANGELOG, gitignore, dot-claude/ settings and skill outline; rename on copy)
+plugins/<plugin>/skills/<skill>/SKILL.md            the skill (plus Tracking-List.md, its outstanding items)
+plugins/mobile-app-dev/templates/new-app/   starting files for a new app repo (README, CHANGELOG, gitignore, dot-claude/ settings and skill outline and tracking list; rename on copy)
 ```
 
 To add a new plugin, create its folder under `plugins/` and list it in `marketplace.json`. To change an existing plugin, bump its `version` in `plugin.json`.
