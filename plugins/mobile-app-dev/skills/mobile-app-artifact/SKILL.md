@@ -198,9 +198,7 @@ Every skill keeps its outstanding items in a file named **`Tracking-List.md`** i
 
 **Layout**
 1. **Summary** (section 1) at the top: a table with the number of open items per category and the total, and the date last updated. Update it whenever an item is added or removed.
-2. **Categories,** each with its items or "None.". Each item is a heading with its number and a short title (e.g. `### 2.1 Car lights label crowding`), followed by points, not sentences:
-   - first point: `Logged: <date>`;
-   - then the details as short points (sub-points where needed).
+2. **Categories,** each a table (#, item, details, date logged) or "None.". Write the details column as short points, not sentences: start each with `• ` and separate them with `<br>`; indent sub-points with `&nbsp;&nbsp;◦ `.
    - **Bugs:** must be fixed in the next release. When fixed, remove it and note the fix in `CHANGELOG.md` under "Unreleased".
    - **Future Dev:** ideas deferred by the user. Don't build until the user picks one up.
    - **Open Questions:** waiting for the user's answer.
